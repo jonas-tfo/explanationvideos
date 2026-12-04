@@ -14,13 +14,41 @@ class Explainer(ExplainerScene):
     voice = "Hugh"
 
     def construct(self):
-        with self.voiceover("Narration for the first beat.") as beat:
-            self.play(Write(title), run_time=min(2.0, beat.duration * 0.5))
+        # --- Chapter 1: Introduction
+        self.chapter("Introduction")
+        title = Text("Episode title", font_size=46, weight="BOLD")
+        with self.voiceover("The hook narration, verbatim.") as beat:
+            self.play(Write(title), run_time=min(2.0, beat.duration * 0.4))
         self.play(FadeOut(title), run_time=0.5)
+
+        # --- Chapter 2: <section heading>
+        self.chapter("<section heading>")
+        heading = Text("<section heading>", font_size=30).to_edge(UP)
+        self.play(FadeIn(heading), run_time=0.5)
+        self.cite("Author et al., 2008")          # only when the brief says so
+        with self.voiceover("Section narration, verbatim.") as beat:
+            self.play(Create(diagram), run_time=beat.duration * 0.4)
+        self.clear_citation()
+        self.play(FadeOut(heading), FadeOut(diagram), run_time=0.5)
+
+        # --- Final chapter: the channel sign-off
+        self.chapter("What next?")
+        with self.voiceover("Outro narration, verbatim.") as beat:
+            card = self.outro_card()
+            self.wait(max(0.0, beat.duration - 2.0))
+        self.play(FadeOut(card), run_time=0.6)
 ```
 
 - The class MUST be named `Explainer` and subclass `ExplainerScene`.
-- One `with self.voiceover(...)` block per beat, using the narration verbatim.
+- Call `self.chapter("<label>")` as the FIRST statement of every chapter, using
+  the exact chapter label from the brief. These become YouTube chapters, so a
+  missing or late call produces a wrong timestamp.
+- Show an on-screen heading for each section so the structure is visible.
+- Call `self.cite("...")` only where the brief lists a cite line, and
+  `self.clear_citation()` before the section fades out.
+- Build the final chapter with `self.outro_card()`. Do not invent your own
+  sign-off text or write a different call to action.
+- One `with self.voiceover(...)` block per chapter, using the narration verbatim.
 - The block exits only when the narration finishes, so never pad with `self.wait()`
   to match speech. Scale animation `run_time` off `beat.duration` instead, and keep
   the sum of `run_time`s inside a block below `beat.duration`.

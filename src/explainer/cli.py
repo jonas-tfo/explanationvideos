@@ -30,6 +30,10 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("--polish", action="store_true", help="add a vision-model critique round")
     m.add_argument("--attempts", type=int, default=None, help="max mechanical repair rounds")
     m.add_argument("--draft", action="store_true", help="skip the final high-quality render")
+    m.add_argument("--no-research", dest="research", action="store_false", default=True,
+                   help="skip the OpenAlex reference search")
+    m.add_argument("--refs", type=int, default=6, help="max references to gather")
+    m.add_argument("--channel", type=Path, default=None, help="channel.toml to use")
     m.add_argument("--workdir", type=Path, default=None)
 
     s = sub.add_parser("script", help="write the script only, print JSON")
@@ -37,6 +41,13 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--pdf", "--source", dest="sources", action="append", default=[], type=Path)
     s.add_argument("--notes", default="")
     s.add_argument("--script-model", default=None)
+    s.add_argument("--no-research", dest="research", action="store_false", default=True)
+    s.add_argument("--refs", type=int, default=6)
+
+    rs = sub.add_parser("research", help="find and print verified references for a topic")
+    rs.add_argument("topic")
+    rs.add_argument("--refs", type=int, default=6)
+    rs.add_argument("--script-model", default=None)
 
     r = sub.add_parser("render", help="render an existing scene file with the audit")
     r.add_argument("scene_file", type=Path)
@@ -71,10 +82,26 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{out} ({tts.duration(out):.2f}s)")
         return 0
 
+    if args.cmd == "research":
+        from .research import gather
+        from .stages import propose_queries
+        queries = propose_queries(cfg, args.topic)
+        print("queries:", "; ".join(queries), file=sys.stderr)
+        res = gather(queries, limit=args.refs, topic=args.topic)
+        for ref in res.references:
+            print(f"{ref.id}  {'[historical] ' if ref.landmark else ''}{ref.full()}")
+        return 0
+
     if args.cmd == "script":
+        from .channel import Channel
+        from .research import gather
         from .sources import load as load_sources
-        from .stages import write_script
-        script = write_script(cfg, args.topic, load_sources(args.sources), notes=args.notes)
+        from .stages import propose_queries, write_script
+        research = None
+        if args.research:
+            research = gather(propose_queries(cfg, args.topic), limit=args.refs, topic=args.topic)
+        script = write_script(cfg, args.topic, load_sources(args.sources),
+                              Channel.load(), research, notes=args.notes)
         print(script.to_json())
         return 0
 
@@ -89,12 +116,16 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {v}", file=sys.stderr)
         return 1 if res.blocking else 0
 
+    from .channel import Channel
     res = run(cfg, args.topic, args.sources, notes=args.notes, polish=args.polish,
-              final_quality="" if args.draft else "h")
+              final_quality="" if args.draft else "h", do_research=args.research,
+              max_refs=args.refs, channel=Channel.load(args.channel))
     if not res.ok:
         print(res.error or "failed", file=sys.stderr)
         return 1
     print(res.video)
+    if res.description:
+        print(res.description)
     return 0
 
 

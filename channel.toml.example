@@ -1,0 +1,29 @@
+# Copy to channel.toml and edit. These are the parts of every episode that must
+# NOT vary run to run — a channel needs a recognisable format, and a language
+# model rewrites its sign-off every single time if you let it.
+
+name = "Explainer"
+tagline = "science, explained properly"
+
+# Spoken outro. {topics} is replaced with the suggestions the model proposed,
+# phrased as "Things on the list so far include A, B, and C."
+cta = """
+If there is a topic you want explained like this, put it in the comments. \
+I read all of them, and the suggestions genuinely decide what gets made next. \
+{topics} \
+If anything here was unclear or wrong, say so, and I will cover it properly in a follow up.
+"""
+
+# The on-screen sign-off card.
+cta_card = "What should I explain next?"
+cta_sub = "Leave a comment"
+
+accent = "#f28c28"
+background = "#0f1117"
+
+sources_note = "Sources and further reading"
+
+description_footer = """
+Corrections and topic suggestions are welcome in the comments.
+Animated with Manim.
+"""

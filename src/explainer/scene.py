@@ -45,6 +45,12 @@ class _Cue:
     text: str
 
 
+@dataclass
+class _Chapter:
+    start: float
+    label: str
+
+
 class ExplainerScene(LayoutAuditMixin, Scene):
     voice: str = os.environ.get("EXPLAINER_VOICE", "Hugh")
     speech_model: str = os.environ.get("EXPLAINER_SPEECH_MODEL", "phonon")
@@ -55,6 +61,8 @@ class ExplainerScene(LayoutAuditMixin, Scene):
     def setup(self):
         super().setup()
         self._cues: list[_Cue] = []
+        self._chapters: list[_Chapter] = []
+        self._citation: object | None = None
         self._tts_ok = True
         if not self.ollama_host.startswith("http"):
             self.ollama_host = f"http://{self.ollama_host}"
@@ -96,6 +104,51 @@ class ExplainerScene(LayoutAuditMixin, Scene):
             self.wait(remaining)
         self._cues.append(_Cue(start, start + duration, text))
 
+    # ------------------------------------------------------------------ chapters
+    def chapter(self, label: str):
+        """Mark the start of a YouTube chapter at the current timestamp.
+
+        Call at the top of each section. Timestamps come from real narration
+        length, so the description's chapter list is always in sync with the cut.
+        """
+        self._chapters.append(_Chapter(start=self.now, label=label.strip()))
+
+    def cite(self, short: str, duration: float | None = None):
+        """Show a small source credit in the bottom-right corner.
+
+        `short` must be a real reference ('Karikó & Weissman, 2008'); the pipeline
+        only ever passes ids that were fetched and verified.
+        """
+        from manim import DOWN, RIGHT, FadeIn, Text
+
+        self.clear_citation()
+        label = Text(short, font_size=18, color="#9aa0aa")
+        label.to_corner(RIGHT + DOWN, buff=0.35)
+        self._citation = label
+        self.add(label)
+        self.play(FadeIn(label, run_time=0.3))
+        if duration:
+            self.wait(duration)
+            self.clear_citation()
+
+    def clear_citation(self):
+        if self._citation is not None:
+            self.remove(self._citation)
+            self._citation = None
+
+    def outro_card(self, headline: str = "What should I explain next?",
+                   sub: str = "Leave a comment", accent: str = "#f28c28"):
+        """The channel's fixed sign-off card. Same shape every episode."""
+        from manim import DOWN, UP, FadeIn, Text, VGroup, Write
+
+        head = Text(headline, font_size=44, weight="BOLD", color="#ffffff")
+        subtitle = Text(sub, font_size=28, color=accent)
+        group = VGroup(head, subtitle).arrange(DOWN, buff=0.45)
+        group.scale_to_fit_width(min(group.width, 11.5))
+        self.play(Write(head, run_time=1.0))
+        self.play(FadeIn(subtitle, shift=UP * 0.2, run_time=0.6))
+        return group
+
     # ------------------------------------------------------------------ output
     def tear_down(self):
         super().tear_down()
@@ -103,11 +156,21 @@ class ExplainerScene(LayoutAuditMixin, Scene):
         base = Path(movie).with_suffix("") if movie else Path(type(self).__name__)
         if self._cues:
             self._write_srt(base.with_suffix(".srt"))
+            self._write_json(base.with_suffix(".cues.json"),
+                             [{"start": c.start, "end": c.end, "text": c.text} for c in self._cues])
+        if self._chapters:
+            self._write_json(base.with_suffix(".chapters.json"),
+                             [{"start": c.start, "label": c.label} for c in self._chapters])
         self.write_audit(base.with_suffix(".audit.json"))
         if self.violations:
             print(f"[explainer] {len(self.violations)} layout violation(s):", file=sys.stderr)
             for v in self.violations:
                 print(f"  {v}", file=sys.stderr)
+
+    def _write_json(self, target: Path, payload):
+        import json
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(payload, indent=2))
 
     def _write_srt(self, target: Path):
         def ts(t: float) -> str:
