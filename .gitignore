@@ -1,0 +1,7 @@
+runs/
+media/
+.cache/
+.venv/
+__pycache__/
+*.pyc
+say.wav
