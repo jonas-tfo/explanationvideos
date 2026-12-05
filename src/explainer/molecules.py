@@ -19,13 +19,17 @@ and a human can read, and the Blender side stays deterministic and cacheable.
 
 from __future__ import annotations
 
+import ast
+import functools
 import hashlib
+import io
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import tokenize
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -404,6 +408,90 @@ def find_blender() -> str | None:
     return None
 
 
+def renderer_fingerprint(shape: str | None) -> str:
+    """Digest the renderer code that can change this asset's pixels, and no more.
+
+    Hashing the whole renderer file was the obvious thing, and it was wrong:
+    adding a builder for a *mitochondrion* moved the key of every Cas9 render
+    ever made, and an hour and a half of GPU went on re-rendering frames that
+    were already correct. Editing a comment did it too.
+
+    So the digest drops the shape builders this asset never calls, and drops
+    the dispatch table in favour of the single builder name the asset resolves
+    to — re-point a shape at a different builder and the key still moves.
+    Comments are blanked, because a note to a human cannot change a pixel.
+    Everything else stays verbatim: shared helpers, materials, lights, camera.
+    """
+    st = BLENDER_SCRIPT.stat()
+    geom = BLENDER_SCRIPT.with_name("shapes_geom.py")
+    gst = geom.stat() if geom.exists() else None
+    # The paths and both files' stamps are in the memo key: two renderers can
+    # share a size and a stamp, and editing the geometry alone must still be
+    # noticed within a single process.
+    return _renderer_fingerprint(str(BLENDER_SCRIPT), shape, st.st_mtime_ns, st.st_size,
+                                 (gst.st_mtime_ns, gst.st_size) if gst else None)
+
+
+@functools.lru_cache(maxsize=None)
+def _renderer_fingerprint(path: str, shape: str | None, _mtime: int, _size: int,
+                          _geom: tuple | None) -> str:
+    src = Path(path).read_text()
+    lines = src.splitlines(keepends=True)
+    tree = ast.parse(src)
+
+    # which builder this shape dispatches to, read straight off the table
+    builder = None
+    for node in tree.body:
+        if not (isinstance(node, ast.Assign) and any(
+                isinstance(t, ast.Name) and t.id == "SHAPES" for t in node.targets)):
+            continue
+        if isinstance(node.value, ast.Dict):
+            for k, v in zip(node.value.keys, node.value.values):
+                if isinstance(k, ast.Constant) and k.value == shape and isinstance(v, ast.Name):
+                    builder = v.id
+
+    drop: set[int] = set()
+    for node in tree.body:
+        irrelevant_shape = (isinstance(node, ast.FunctionDef)
+                            and node.name.startswith("_shape_")
+                            and node.name != builder)
+        is_table = isinstance(node, ast.Assign) and any(
+            isinstance(t, ast.Name) and t.id == "SHAPES" for t in node.targets)
+        if irrelevant_shape or is_table:
+            start = min([node.lineno] + [d.lineno for d in getattr(node, "decorator_list", [])])
+            drop.update(range(start, node.end_lineno + 1))
+
+    # Blank the comments, then drop the lines that carry no code at all. A
+    # blanked comment leaves an empty line behind, and an empty line still
+    # changes the digest — which is how a one-line note kept invalidating
+    # every asset. Only rows the tokenizer ended with NL are safe to drop:
+    # that marks a blank or comment-only line, never a blank line inside a
+    # multi-line string, where whitespace may be load-bearing.
+    body, codeless = list(lines), set()
+    try:
+        for tok in tokenize.generate_tokens(io.StringIO(src).readline):
+            if tok.type == tokenize.COMMENT:
+                row, line = tok.start[0] - 1, body[tok.start[0] - 1]
+                body[row] = line[:tok.start[1]] + line[tok.end[1]:]
+            elif tok.type == tokenize.NL:
+                codeless.add(tok.start[0])
+    except (tokenize.TokenError, IndentationError):
+        body, codeless = list(lines), set()   # unreadable: hash it all, verbatim
+
+    kept = "".join(l for i, l in enumerate(body, 1)
+                   if i not in drop and not (i in codeless and not l.strip()))
+    h = hashlib.sha1(kept.encode())
+    h.update(f"\nshape={shape}->{builder}".encode())
+    if shape:
+        # The modelled shapes get their vertex maths from a second file. It is
+        # folded in whole rather than picked apart: a shape costs seconds to
+        # render, so over-invalidating one is cheap, where re-rendering a PDB
+        # structure is twenty minutes. PDB assets never read it at all.
+        geom = BLENDER_SCRIPT.with_name("shapes_geom.py")
+        h.update(geom.read_bytes() if geom.exists() else b"")
+    return h.hexdigest()[:16]
+
+
 def _spec_hash(spec: dict) -> str:
     """Key a render by what it depends on, and nothing else.
 
@@ -435,7 +523,7 @@ def _spec_hash(spec: dict) -> str:
             keyed["structure"] = str(path)  # not fetched yet; key on the name
     h = hashlib.sha1()
     h.update(json.dumps(keyed, sort_keys=True).encode())
-    h.update(BLENDER_SCRIPT.read_bytes())  # a renderer change invalidates the cache
+    h.update(renderer_fingerprint(keyed.get("shape")).encode())
     return h.hexdigest()[:16]
 
 
@@ -461,16 +549,13 @@ class RenderedAsset:
         }
 
 
-def render_asset(asset: Asset, cache: Path | None = None, timeout: float = 3600,
-                 log=lambda m: None) -> RenderedAsset:
-    """Render (or reuse) one asset. Frames live in the shared cache, keyed by spec hash."""
-    cache = Path(cache or _default_cache())
-    structure = (Structure(pdb_id=asset.shape, title=f"modelled {asset.shape}", path=Path())
-                 if asset.shape else fetch(asset.pdb, cache))
-    problems = asset.validate(None if asset.shape else structure)
-    if problems:
-        raise StructureError("; ".join(problems))
+def asset_spec(asset: "Asset", structure: "Structure") -> dict:
+    """The exact dict Blender is handed — and the thing the cache key is taken of.
 
+    Separate from `render_asset` so that re-keying the cache after a change to
+    the hash can ask for the real spec rather than reconstruct one that is
+    nearly right.
+    """
     spec = asset.to_dict()
     for layer in spec["layers"]:
         layer["color"] = layer["color"] or PALETTE["protein"]
@@ -490,6 +575,20 @@ def render_asset(asset: Asset, cache: Path | None = None, timeout: float = 3600,
     else:
         spec.pop("shape", None)
         spec["structure"] = str(structure.path)
+    return spec
+
+
+def render_asset(asset: Asset, cache: Path | None = None, timeout: float = 3600,
+                 log=lambda m: None) -> RenderedAsset:
+    """Render (or reuse) one asset. Frames live in the shared cache, keyed by spec hash."""
+    cache = Path(cache or _default_cache())
+    structure = (Structure(pdb_id=asset.shape, title=f"modelled {asset.shape}", path=Path())
+                 if asset.shape else fetch(asset.pdb, cache))
+    problems = asset.validate(None if asset.shape else structure)
+    if problems:
+        raise StructureError("; ".join(problems))
+
+    spec = asset_spec(asset, structure)
     key = _spec_hash(spec)
     out_dir = cache / "blender" / f"{asset.name}-{key}"
     meta_path = out_dir / "meta.json"

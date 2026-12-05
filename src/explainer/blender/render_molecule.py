@@ -40,6 +40,11 @@ import time
 import bpy
 from mathutils import Euler, Matrix, Vector
 
+# Blender runs this file by path, not as part of a package, so the pure
+# geometry beside it has to be reached by adding its own directory.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import shapes_geom  # noqa: E402
+
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 SPEC = json.loads(open(ARGS[0]).read())
 
@@ -372,49 +377,25 @@ def _shape_mitochondrion(part):
     """
     import math
 
-    rx, ry, rz = 1.55, 0.80, 0.80
+    rx, ry, rz = shapes_geom.MITO_RADII
     if part == "outer":
         return _ellipsoid("outer", rx, ry, rz)
     if part == "inner":
-        return _ellipsoid("inner", rx * 0.88, ry * 0.84, rz * 0.84)
+        return _ellipsoid("inner", *(r * s for r, s in
+                                     zip(shapes_geom.MITO_RADII, shapes_geom.MITO_INNER)))
     if part == "matrix":
-        return _ellipsoid("matrix", rx * 0.80, ry * 0.74, rz * 0.74)
+        return _ellipsoid("matrix", *(r * s for r, s in
+                                      zip(shapes_geom.MITO_RADII, shapes_geom.MITO_MATRIX)))
     if part == "cristae":
-        # A crista is a fold of the inner membrane, so it has to be a sheet.
-        # Modelled as a hairpin in the long-axis plane, swept sideways into a
-        # ribbon: seen from the side you get the folded line of the textbook
-        # section, and from any other angle it still has real surface. Flat
-        # plates look like floating leaves, and tubes look like hoops.
+        # The maths lives in shapes_geom, which imports no bpy and so can be
+        # tested: a fold that escapes the membrane is a geometry bug, and it
+        # shipped twice before there was anywhere to catch it.
         import bmesh
-        irx, iry, irz = rx * 0.88, ry * 0.84, rz * 0.84
         bm = bmesh.new()
-        folds, limb = 9, 0.085
-        for k in range(folds):
-            t = (k + 0.5) / folds
-            x0 = (t * 2 - 1) * irx * 0.82
-            taper = math.sqrt(max(0.0, 1.0 - (x0 / irx) ** 2))
-            side = 1 if k % 2 == 0 else -1
-            wall, tip = side * irz * taper * 1.03, -side * irz * taper * 0.16
-            path = []
-            for i in range(9):                       # in from the wall
-                f = i / 8
-                path.append((x0 - limb, wall + (tip - wall) * f))
-            for i in range(1, 10):                   # round the tip
-                a = math.pi * i / 10
-                path.append((x0 - limb * math.cos(a), tip - side * limb * math.sin(a)))
-            for i in range(9):                       # and back out to it
-                f = i / 8
-                path.append((x0 + limb, tip + (wall - tip) * f))
-            half = iry * taper * 0.86
-            rows, cols = [], 7
-            for (px, pz) in path:
-                row = []
-                for j in range(cols):
-                    g = j / (cols - 1) * 2 - 1       # -1 .. 1 across the sweep
-                    row.append(bm.verts.new((px, half * g, pz * math.sqrt(max(0.0, 1 - g * g * 0.35)))))
-                rows.append(row)
-            for a_row, b_row in zip(rows, rows[1:]):
-                for j in range(cols - 1):
+        for rows in shapes_geom.mitochondrion_cristae():
+            built = [[bm.verts.new(v) for v in row] for row in rows]
+            for a_row, b_row in zip(built, built[1:]):
+                for j in range(len(a_row) - 1):
                     bm.faces.new((a_row[j], a_row[j + 1], b_row[j + 1], b_row[j]))
         bm.normal_update()
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)

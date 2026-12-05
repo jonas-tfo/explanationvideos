@@ -134,6 +134,79 @@ def test_spec_hash_changes_with_the_renderer(monkeypatch, tmp_path):
     assert mol._spec_hash(spec) != before, "a renderer change must invalidate cached frames"
 
 
+def _renderer_edit(monkeypatch, tmp_path, mutate, which="render_molecule.py"):
+    """Apply a real edit to a copy of the real renderer, and re-key three specs.
+
+    Both renderer files are copied, because the cache key reads both: the
+    Blender script, and the pure geometry the modelled shapes are built from.
+    """
+    specs = {"pdb": {"structure": "x.cif", "frames": 96, "layers": [{"name": "a"}]},
+             "mito": {"shape": "mitochondrion", "frames": 1, "layers": [{"name": "outer"}]},
+             "bact": {"shape": "bacterium", "frames": 96, "layers": [{"name": "body"}]}}
+    before = {k: mol._spec_hash(dict(v)) for k, v in specs.items()}
+    for name in ("render_molecule.py", "shapes_geom.py"):
+        text = mol.BLENDER_SCRIPT.with_name(name).read_text()
+        (tmp_path / name).write_text(mutate(text) if name == which else text)
+    monkeypatch.setattr(mol, "BLENDER_SCRIPT", tmp_path / "render_molecule.py")
+    after = {k: mol._spec_hash(dict(v)) for k, v in specs.items()}
+    return {k for k in specs if before[k] != after[k]}
+
+
+def test_a_new_shape_builder_does_not_invalidate_every_other_asset(monkeypatch, tmp_path):
+    """Regression, and an expensive one: adding `_shape_mitochondrion` moved the
+    key of every Cas9 render ever made, and 93 minutes of GPU went on
+    re-rendering frames that were already correct."""
+    moved = _renderer_edit(monkeypatch, tmp_path, lambda s: s.replace(
+        "SHAPES = {",
+        "def _shape_nucleus(part):\n    return _ellipsoid('n', 1, 1, 1)\n\n\nSHAPES = {"
+    ).replace('"phage": _shape_phage', '"phage": _shape_phage, "nucleus": _shape_nucleus'))
+    assert moved == set(), f"a new shape re-rendered {sorted(moved)}"
+
+
+def test_a_comment_does_not_invalidate_anything(monkeypatch, tmp_path):
+    moved = _renderer_edit(monkeypatch, tmp_path,
+                           lambda s: s.replace("def main():", "# a note\ndef main():"))
+    assert moved == set(), f"a comment re-rendered {sorted(moved)}"
+
+
+def test_editing_a_shape_builder_invalidates_only_that_shape(monkeypatch, tmp_path):
+    moved = _renderer_edit(monkeypatch, tmp_path,
+                           lambda s: s.replace("def _shape_bacterium(part):",
+                                               "def _shape_bacterium(part):\n    pass"))
+    assert moved == {"bact"}, f"expected only the bacterium to move, got {sorted(moved)}"
+
+
+def test_editing_the_shape_geometry_invalidates_shapes_but_not_structures(monkeypatch, tmp_path):
+    """`shapes_geom` is folded in whole for a shape and not at all for a PDB
+    asset: over-invalidating a shape costs seconds, re-rendering a structure
+    costs twenty minutes."""
+    moved = _renderer_edit(monkeypatch, tmp_path,
+                           lambda s: s.replace("folds: int = 9", "folds: int = 11"),
+                           which="shapes_geom.py")
+    assert moved == {"mito", "bact"}, f"expected both shapes to move, got {sorted(moved)}"
+
+
+def test_repointing_a_shape_at_another_builder_still_invalidates_it(monkeypatch, tmp_path):
+    """The dispatch table is excluded from the digest, so the builder it
+    resolves to has to be folded in by name instead."""
+    moved = _renderer_edit(monkeypatch, tmp_path, lambda s: s.replace(
+        '"mitochondrion": _shape_mitochondrion', '"mitochondrion": _shape_phage'))
+    assert "mito" in moved, "a shape pointed at a different builder kept its key"
+
+
+@pytest.mark.parametrize("edit", [
+    ("helper", lambda s: s.replace("def _ellipsoid(name, rx, ry, rz, u=64, v=36)",
+                                   "def _ellipsoid(name, rx, ry, rz, u=32, v=36)")),
+    ("lights", lambda s: s.replace("def add_lights(center: Vector, radius: float, spec):",
+                                   "def add_lights(center: Vector, radius: float, spec):\n"
+                                   "    radius *= 1.1")),
+], ids=lambda e: e[0])
+def test_shared_renderer_code_still_invalidates_everything(monkeypatch, tmp_path, edit):
+    """The narrowing must not go so far that a real change ships stale frames."""
+    moved = _renderer_edit(monkeypatch, tmp_path, edit[1])
+    assert moved == {"pdb", "mito", "bact"}, f"{edit[0]} only moved {sorted(moved)}"
+
+
 def test_spec_hash_is_stable_and_order_independent():
     a = {"structure": "x.cif", "frames": 2, "layers": [{"name": "a"}]}
     b = {"frames": 2, "layers": [{"name": "a"}], "structure": "x.cif"}

@@ -27,7 +27,7 @@ from .config import Config
 from .ledger import Ledger
 from .script import Script
 from .sources import load as load_sources
-from .thumbnail import SCENE_STUB, TEMPLATES, write_spec
+from .thumbnail import SCENE_STUB, pick_hero, variants, write_spec
 
 
 def log(msg: str):
@@ -287,13 +287,23 @@ def run(cfg: Config, topic: str, source_paths: list[Path] | None = None, notes: 
         work = run_dir / "thumbs"
         work.mkdir(exist_ok=True)
         oldest = min((r.year for r in refs if r.year), default=None)
+        # Hand the thumbnail the episode's own rendered structure. Without it
+        # every candidate is type on a dark field, and one episode's thumbnail
+        # is indistinguishable from the next one's.
+        hero = pick_hero(run_dir / "assets" / "manifest.json")
         write_spec(work / "thumbnails.json", script.headlines(), script.kicker or "",
-                   channel.accent, channel.background, str(oldest) if oldest else "")
+                   channel.accent, channel.background, str(oldest) if oldest else "",
+                   hero)
         (work / "thumbs.py").write_text(SCENE_STUB)
-        log(f"rendering {len(TEMPLATES)} thumbnail candidates ...")
+        # Not every template applies to every episode — the number-led one
+        # needs a year, the hero ones need a rendered frame — so ask how many
+        # candidates there will actually be rather than how many exist.
+        n_thumbs = len(variants(script.headlines(), script.kicker or "", channel.accent,
+                                channel.background, str(oldest) if oldest else "", hero))
+        log(f"rendering {n_thumbs} thumbnail candidates ...")
         try:
             result.thumbnails = render_mod.render_thumbnails(
-                work / "thumbs.py", thumb_dir, len(TEMPLATES), run_dir / "media")
+                work / "thumbs.py", thumb_dir, n_thumbs, run_dir / "media")
             log(f"thumbnails: {thumb_dir}/ ({len(result.thumbnails)} options)")
         except Exception as exc:
             log(f"thumbnail step failed ({exc}); video is unaffected")

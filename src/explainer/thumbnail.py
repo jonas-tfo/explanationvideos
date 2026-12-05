@@ -47,6 +47,7 @@ class ThumbSpec:
     accent: str = "#f28c28"
     background: str = "#0f1117"
     number: str = ""        # a year or figure, for the number-led template
+    hero: str = ""          # a rendered frame of the episode's own structure
 
 
 # --------------------------------------------------------------------------- helpers
@@ -173,13 +174,75 @@ def t_focus(spec: ThumbSpec) -> VGroup:
     return _fit(group.move_to(ORIGIN), SAFE_W, BADGE_FREE_H)
 
 
+def _hero(path: str, height: float):
+    """The episode's own rendered structure, as an image."""
+    from manim import ImageMobject
+
+    img = ImageMobject(path)
+    img.height = height
+    return img
+
+
+def t_hero_split(spec: ThumbSpec):
+    """The structure on the right, headline on the left.
+
+    The channel renders real molecules in Blender; a thumbnail made only of
+    type throws that away, and every candidate ends up looking like every
+    other episode's. A frame of the thing itself is the one image no stock
+    motif can stand in for.
+    """
+    from manim import Group
+
+    art = _hero(spec.hero, BADGE_FREE_H * 0.98)
+    art.move_to(RIGHT * 3.4)
+    head = _headline(spec.headline, spec.accent, 6.4, 3.6, max_chars=12)
+    kicker = Text(spec.kicker.upper(), font_size=30, color=MUTED, weight="BOLD") \
+        if spec.kicker else VGroup()
+    text = VGroup(*( [kicker, head] if spec.kicker else [head] ))
+    if spec.kicker:
+        text.arrange(DOWN, buff=0.34, aligned_edge=LEFT)
+    rule = Line(LEFT * 1.4, RIGHT * 1.4, color=spec.accent, stroke_width=9)
+    block = VGroup(text, rule).arrange(DOWN, buff=0.42, aligned_edge=LEFT)
+    block.move_to(LEFT * 3.9).align_to(LEFT * 6.3, LEFT)
+    return Group(art, block)
+
+
+def t_hero_full(spec: ThumbSpec):
+    """The structure large and central, headline banded across the lower third."""
+    from manim import Group
+
+    head = _headline(spec.headline, spec.accent, SAFE_W * 0.78, 1.9, max_chars=14)
+    # Full-bleed band: a plate sized to the text leaves a hard rectangle
+    # floating over the structure, which reads as a mistake rather than a
+    # device. The band is measured first so the art can be placed clear of it.
+    plate = Rectangle(width=14.22, height=head.height + 0.8, stroke_width=0,
+                      fill_color=spec.background, fill_opacity=0.86)
+    band = VGroup(plate, head.move_to(plate.get_center()))
+    band.move_to(DOWN * (BADGE_FREE_H / 2 - plate.height / 2 + 0.15))
+
+    art = _hero(spec.hero, SAFE_H * 0.92)
+    art.move_to(UP * 0.55)
+    return Group(art, band)
+
+
 TEMPLATES = {
     "stacked": t_stacked,
     "split": t_split,
     "number": t_number,
     "band": t_band,
     "focus": t_focus,
+    "hero_split": t_hero_split,
+    "hero_full": t_hero_full,
 }
+
+# Templates that need a rendered frame; dropped when the episode has none.
+NEEDS_HERO = {"hero_split", "hero_full"}
+
+# Templates whose background deliberately runs to the frame edge. A lower-third
+# band that stops short of the edges reads as a mistake, not as a device, so
+# these are exempt from the safe-area width rule — their *text* is not.
+FULL_BLEED = {"hero_full"}
+FRAME_W, FRAME_H = 14.22, 8.0
 
 
 # --------------------------------------------------------------------------- scenes
@@ -199,24 +262,53 @@ def make_scene(template_name: str, spec: ThumbSpec) -> type:
 
 
 def variants(headlines: list[str], kicker: str, accent: str, background: str,
-             number: str = "") -> list[tuple[str, ThumbSpec]]:
+             number: str = "", hero: str = "") -> list[tuple[str, ThumbSpec]]:
     """Pair templates with headlines so each candidate differs in BOTH."""
     names = list(TEMPLATES)
     if not number:
         names = [n for n in names if n != "number"]
+    if not hero or not Path(hero).exists():
+        names = [n for n in names if n not in NEEDS_HERO]
     out = []
     for i, name in enumerate(names):
         head = headlines[i % len(headlines)] if headlines else "Explained"
         out.append((name, ThumbSpec(headline=head, kicker=kicker, accent=accent,
-                                    background=background, number=number)))
+                                    background=background, number=number, hero=hero)))
     return out
 
 
+def pick_hero(manifest: Path) -> str:
+    """The most striking rendered frame an episode has, or "" if it has none.
+
+    Biggest rendered area wins, which in practice picks a hero structure over
+    an icon, and the middle of a turntable is taken rather than frame one: the
+    first frame of a spin is often the flattest view of it.
+    """
+    try:
+        data = json.loads(Path(manifest).read_text())
+    except (OSError, ValueError):
+        return ""
+    entries = data.get("assets", data)
+    entries = list(entries.values()) if isinstance(entries, dict) else list(entries)
+    best, best_area = "", 0
+    for e in entries:
+        frames = e.get("frames") or []
+        area = (e.get("width") or 0) * (e.get("height") or 0)
+        if frames and area > best_area:
+            best_area = area
+            best = frames[len(frames) // 2]
+    if not best:
+        return ""
+    # frame paths are stored relative to the manifest's own directory
+    path = Path(manifest).parent / best
+    return str(path.resolve()) if path.exists() else ""
+
+
 def write_spec(path: Path, headlines: list[str], kicker: str, accent: str,
-               background: str, number: str = ""):
+               background: str, number: str = "", hero: str = ""):
     Path(path).write_text(json.dumps({
         "headlines": headlines, "kicker": kicker, "accent": accent,
-        "background": background, "number": number,
+        "background": background, "number": number, "hero": hero,
     }, indent=2))
 
 
@@ -230,7 +322,7 @@ _spec = json.loads(Path(__file__).with_name("thumbnails.json").read_text())
 
 for _i, (_name, _s) in enumerate(variants(
         _spec["headlines"], _spec["kicker"], _spec["accent"],
-        _spec["background"], _spec.get("number", "")), 1):
+        _spec["background"], _spec.get("number", ""), _spec.get("hero", "")), 1):
     _cls = make_scene(_name, _s)
     # Manim only collects Scene subclasses it believes were defined in this
     # module, so claim them before registering.
