@@ -27,28 +27,64 @@ def hero(tmp_path_factory):
     return str(path)
 
 
-@pytest.mark.parametrize("name", sorted(TEMPLATES))
-def test_every_template_fits_the_safe_area(name, hero):
+@pytest.mark.parametrize("name", sorted(set(TEMPLATES) - FULL_BLEED))
+def test_every_contained_template_fits_the_safe_area(name, hero):
     spec = ThumbSpec(headline="Teaching Cells To Build Their Own Medicine",
                      kicker="molecular biology", number="1961", hero=hero)
     group = TEMPLATES[name](spec)
-    wide, tall = ((FRAME_W, FRAME_H) if name in FULL_BLEED else (SAFE_W, BADGE_FREE_H))
-    assert group.width <= wide + 1e-6, f"{name} too wide: {group.width}"
-    assert group.height <= tall + 1e-6, f"{name} too tall: {group.height}"
+    assert group.width <= SAFE_W + 1e-6, f"{name} too wide: {group.width}"
+    assert group.height <= BADGE_FREE_H + 1e-6, f"{name} too tall: {group.height}"
 
 
 @pytest.mark.parametrize("name", sorted(FULL_BLEED))
-def test_full_bleed_art_may_reach_the_edge_but_its_text_may_not(name, hero):
-    """The exemption is for the background only. YouTube paints a duration
-    badge and a progress bar along the bottom, and a headline under them is
-    lost whatever the template intended."""
+def test_a_bleeding_template_still_covers_the_frame(name, hero):
+    """Running off the edge is the device; drifting off it is a bug."""
     group = TEMPLATES[name](ThumbSpec(headline="Teaching Cells To Build Their Own",
                                       kicker="molecular biology", hero=hero))
-    band = group[-1]                       # the lower-third: plate, then headline
-    text = band[-1]
-    assert text.get_bottom()[1] >= -BADGE_FREE_H / 2, (
-        f"{name} headline reaches {text.get_bottom()[1]:.2f}, into the badge strip")
-    assert text.width <= SAFE_W + 1e-6, f"{name} headline too wide: {text.width}"
+    assert group.width <= FRAME_W * 1.7, f"{name} sprawls: {group.width}"
+    assert group.height <= FRAME_H * 1.3, f"{name} sprawls: {group.height}"
+    art = group[0]
+    assert art.get_left()[0] < FRAME_W / 2, f"{name} art is entirely off-frame"
+    assert art.get_right()[0] > -FRAME_W / 2, f"{name} art is entirely off-frame"
+
+
+@pytest.mark.parametrize("name", sorted(FULL_BLEED))
+def test_full_bleed_art_may_reach_the_edge_but_its_words_may_not(name, hero):
+    """The exemption is for the picture only. YouTube paints a duration badge
+    and a progress bar along the bottom, and type under them is lost whatever
+    the template intended, so each bleeding template declares what must stay
+    safe and that part is held to the ordinary rules."""
+    group = TEMPLATES[name](ThumbSpec(headline="Teaching Cells To Build Their Own",
+                                      kicker="molecular biology", hero=hero))
+    safe = getattr(group, "safe", None)
+    assert safe is not None, f"{name} bleeds but declares no safe area"
+    assert safe.width <= SAFE_W + 1e-6, f"{name} text too wide: {safe.width}"
+    assert safe.height <= BADGE_FREE_H + 1e-6, f"{name} text too tall: {safe.height}"
+    assert safe.get_bottom()[1] >= -BADGE_FREE_H / 2 - 1e-6, (
+        f"{name} text reaches {safe.get_bottom()[1]:.2f}, into the badge strip")
+
+
+def test_a_number_in_a_headline_takes_the_accent_colour():
+    """The reference look hangs on one coloured numeral: "One cut in 3 billion"."""
+    from manim import Text
+
+    from explainer.thumbnail import _headline
+
+    accent = "#f28c28"
+
+    def accented(headline):
+        group = _headline(headline, accent, 7.0, 4.5, max_chars=11)
+        return "".join(
+            ch for line in group for ch, glyph in zip(
+                line.original_text.replace(" ", ""), line)
+            if glyph.get_color().to_hex().lower() == accent.lower())
+
+    # a number first on its line, and one that is not: the string index and
+    # the glyph index agree only in the first case
+    assert accented("One cut in 3 billion") == "3"
+    assert accented("One turn, 3 ATP") == "3"
+    assert accented("8 protons, 3 ATP") == "83"
+    assert accented("A Motor Inside You") == "", "accented a headline with no number"
 
 
 @pytest.mark.parametrize("name", sorted(TEMPLATES))

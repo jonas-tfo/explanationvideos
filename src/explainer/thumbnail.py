@@ -16,6 +16,7 @@ as data and never interpolated into a Python file.
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -33,6 +34,11 @@ from manim import (
     Text,
     VGroup,
 )
+
+# The video sets this on every Text it draws. Thumbnails are plain Scenes, so
+# they used to fall through to Manim's serif default — which is why they never
+# looked like the channel, or like each other.
+FONT = os.environ.get("EXPLAINER_FONT", "Avenir Next")
 
 SAFE_W = 12.6          # usable width  (frame is 14.22)
 SAFE_H = 6.6           # usable height (frame is 8.0)
@@ -79,9 +85,33 @@ def _headline(text: str, accent: str, width: float, height: float, max_chars: in
             cur = trial
     if cur:
         lines.append(cur)
-    group = VGroup(*[Text(l, font_size=96, weight="BOLD", color="#ffffff") for l in lines])
-    group.arrange(DOWN, buff=0.22, aligned_edge=LEFT)
+    # A number is the thing the eye lands on in a feed, so it takes the accent
+    # colour — "One cut in 3 billion" with the 3 in orange. Pure-word headlines
+    # simply come out white; the kicker and rule still carry the colour.
+    def line(text_):
+        t = Text(text_, font_size=96, weight="BOLD", color="#ffffff")
+        # Text slices by *glyph*, and a space draws no glyph, so a position in
+        # the string is not a position in the mobject. Count non-space
+        # characters instead; using the string index silently coloured
+        # nothing whenever the number was not the first word on its line.
+        glyph = 0
+        for word in text_.split(" "):
+            if word and any(ch.isdigit() for ch in word):
+                t[glyph:glyph + len(word)].set_color(accent)
+            glyph += len(word)
+        return t
+
+    group = VGroup(*[line(l) for l in lines])
+    group.arrange(DOWN, buff=0.18, aligned_edge=LEFT)
     return _fit(group, width, height)
+
+
+def _kicker(text: str) -> "Text | VGroup":
+    """Letterspaced grey caps. Manim has no tracking, so space the characters."""
+    if not text:
+        return VGroup()
+    spaced = "  ".join(text.upper())
+    return Text(spaced, font_size=26, color=MUTED, weight="BOLD")
 
 
 def _motif(accent: str, scale: float = 1.0) -> VGroup:
@@ -184,27 +214,28 @@ def _hero(path: str, height: float):
 
 
 def t_hero_split(spec: ThumbSpec):
-    """The structure on the right, headline on the left.
+    """The channel's standard: kicker, big left headline, structure bleeding right.
 
-    The channel renders real molecules in Blender; a thumbnail made only of
-    type throws that away, and every candidate ends up looking like every
-    other episode's. A frame of the thing itself is the one image no stock
-    motif can stand in for.
+    The structure runs off the right edge on purpose. A molecule sitting
+    politely inside the frame reads as an illustration beside some text; one
+    that overruns reads as a photograph of something too big for the picture,
+    which is nearer the truth and much harder to scroll past.
     """
     from manim import Group
 
-    art = _hero(spec.hero, BADGE_FREE_H * 0.98)
-    art.move_to(RIGHT * 3.4)
-    head = _headline(spec.headline, spec.accent, 6.4, 3.6, max_chars=12)
-    kicker = Text(spec.kicker.upper(), font_size=30, color=MUTED, weight="BOLD") \
-        if spec.kicker else VGroup()
-    text = VGroup(*( [kicker, head] if spec.kicker else [head] ))
-    if spec.kicker:
-        text.arrange(DOWN, buff=0.34, aligned_edge=LEFT)
-    rule = Line(LEFT * 1.4, RIGHT * 1.4, color=spec.accent, stroke_width=9)
-    block = VGroup(text, rule).arrange(DOWN, buff=0.42, aligned_edge=LEFT)
-    block.move_to(LEFT * 3.9).align_to(LEFT * 6.3, LEFT)
-    return Group(art, block)
+    art = _hero(spec.hero, FRAME_H * 1.04)
+    art.move_to(RIGHT * 4.75 + UP * 0.1)
+
+    head = _headline(spec.headline, spec.accent, 7.0, 4.5, max_chars=11)
+    rule = Line(ORIGIN, RIGHT * 2.0, color=spec.accent, stroke_width=10)
+    parts = [_kicker(spec.kicker)] if spec.kicker else []
+    block = VGroup(*parts, head, rule).arrange(DOWN, buff=0.40, aligned_edge=LEFT)
+    block.to_edge(LEFT, buff=0.62)
+
+    group = Group(art, block)
+    # the art may overrun the frame; the words may not
+    group.safe = block
+    return group
 
 
 def t_hero_full(spec: ThumbSpec):
@@ -215,14 +246,16 @@ def t_hero_full(spec: ThumbSpec):
     # Full-bleed band: a plate sized to the text leaves a hard rectangle
     # floating over the structure, which reads as a mistake rather than a
     # device. The band is measured first so the art can be placed clear of it.
-    plate = Rectangle(width=14.22, height=head.height + 0.8, stroke_width=0,
+    plate = Rectangle(width=FRAME_W, height=head.height + 0.8, stroke_width=0,
                       fill_color=spec.background, fill_opacity=0.86)
     band = VGroup(plate, head.move_to(plate.get_center()))
     band.move_to(DOWN * (BADGE_FREE_H / 2 - plate.height / 2 + 0.15))
 
     art = _hero(spec.hero, SAFE_H * 0.92)
     art.move_to(UP * 0.55)
-    return Group(art, band)
+    group = Group(art, band)
+    group.safe = head
+    return group
 
 
 TEMPLATES = {
@@ -241,7 +274,7 @@ NEEDS_HERO = {"hero_split", "hero_full"}
 # Templates whose background deliberately runs to the frame edge. A lower-third
 # band that stops short of the edges reads as a mistake, not as a device, so
 # these are exempt from the safe-area width rule — their *text* is not.
-FULL_BLEED = {"hero_full"}
+FULL_BLEED = {"hero_full", "hero_split"}
 FRAME_W, FRAME_H = 14.22, 8.0
 
 
@@ -254,6 +287,12 @@ def make_scene(template_name: str, spec: ThumbSpec) -> type:
 
     class _Thumb(Scene):
         def construct(self):
+            try:
+                import manimpango
+                if FONT in manimpango.list_fonts():
+                    Text.set_default(font=FONT)
+            except Exception:
+                pass                      # a missing font costs the face, not the image
             self.camera.background_color = spec.background
             self.add(builder(spec))
 
