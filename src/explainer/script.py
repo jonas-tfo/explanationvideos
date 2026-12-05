@@ -28,6 +28,26 @@ class Section:
 
 
 @dataclass
+class Term:
+    """One word a viewer should leave able to use, with what it means."""
+    term: str
+    meaning: str
+
+
+def parse_glossary(raw) -> list[Term]:
+    """Accept [{"term", "meaning"}] or {"term": "meaning"}; drop anything half-filled."""
+    items = raw.items() if isinstance(raw, dict) else (
+        (i.get("term", ""), i.get("meaning", "")) for i in (raw or []) if isinstance(i, dict))
+    out, seen = [], set()
+    for term, meaning in items:
+        term, meaning = " ".join(str(term).split()), " ".join(str(meaning).split())
+        if term and meaning and term.lower() not in seen:
+            seen.add(term.lower())
+            out.append(Term(term, meaning))
+    return out[:16]
+
+
+@dataclass
 class Script:
     title: str
     thesis: str
@@ -37,6 +57,12 @@ class Script:
     outro: str                     # from the channel template
     next_topics: list[str] = field(default_factory=list)
     dropped_citations: list[str] = field(default_factory=list)
+    kicker: str = ""
+    thumbnail_texts: list[str] = field(default_factory=list)
+    # Terms the episode teaches, in the order it introduces them. They go in
+    # the description as a study list, so a viewer learning from the video
+    # has the vocabulary written down with the spelling the narration used.
+    glossary: list[Term] = field(default_factory=list)
 
     # -- construction ------------------------------------------------------
     @classmethod
@@ -58,6 +84,7 @@ class Script:
 
         intro = d.get("intro") or {}
         next_topics = [str(t) for t in (d.get("next_topics") or [])][:3]
+        thumbs = [" ".join(str(t).split()) for t in (d.get("thumbnail_texts") or []) if str(t).strip()]
         return cls(
             title=" ".join(str(d.get("title", "Explainer")).split()),
             thesis=" ".join(str(d.get("thesis", "")).split()),
@@ -67,7 +94,17 @@ class Script:
             outro=channel.outro_narration(next_topics),
             next_topics=next_topics,
             dropped_citations=dropped,
+            kicker=" ".join(str(d.get("kicker", "")).split())[:40],
+            thumbnail_texts=thumbs[:4],
+            glossary=parse_glossary(d.get("glossary")),
         )
+
+    def headlines(self) -> list[str]:
+        """Thumbnail candidates, with the title as a guaranteed fallback."""
+        out = [h for h in self.thumbnail_texts if h]
+        if self.title and self.title not in out:
+            out.append(self.title)
+        return out or ["Explained"]
 
     # -- views -------------------------------------------------------------
     @property
@@ -111,6 +148,11 @@ class Script:
                 ref = known.get(c)
                 if ref:
                     lines.append(f'  cite:      self.cite("{ref.short()}")')
+            lines.append("")
+        if self.glossary:
+            lines.append("KEY TERMS (put each on screen, spelled exactly so, when the narration "
+                         "first uses it):")
+            lines += [f"  {t.term}: {t.meaning}" for t in self.glossary]
             lines.append("")
         lines += [
             f'CHAPTER {len(self.sections) + 2} — Outro (chapter label: "What next?")',

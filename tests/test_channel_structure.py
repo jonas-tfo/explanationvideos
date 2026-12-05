@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import pytest
 
 from explainer.channel import Channel
-from explainer.description import Chapter, build, normalise, timestamp
+from explainer.description import Chapter, build, normalise, timestamp, write_parts
 from explainer.research import Reference, Research, topic_terms, validate_citations, _relevant
 from explainer.script import Script
 
@@ -122,3 +122,50 @@ def test_cited_reference_is_listed_first():
     r = _research()
     s = Script.from_dict(_script_dict(["R2"]), Channel(), r)
     assert s.references(r)[0].id == "R2"
+
+
+def test_headlines_fall_back_to_the_title():
+    s = Script.from_dict(_script_dict([]), Channel(), None)
+    assert s.headlines() == ["T"]                      # no thumbnail_texts -> the title
+    d = _script_dict([]); d["thumbnail_texts"] = ["Alpha", "Beta"]
+    s = Script.from_dict(d, Channel(), None)
+    assert s.headlines() == ["Alpha", "Beta", "T"]     # candidates first, title last
+
+
+def test_write_parts_writes_the_description_folder(tmp_path):
+    r = _research()
+    s = Script.from_dict(_script_dict(["R1"]), Channel(), r)
+    chapters = [Chapter(0, "Introduction"), Chapter(20, "H1"), Chapter(45, "What next?")]
+    written = write_parts(tmp_path / "description", s, s.references(r), Channel(), chapters, 70)
+    assert set(written) == {"description", "summary", "chapters", "references", "title"}
+    full = written["description"].read_text()
+    assert "0:00 Introduction" in full and "0:45 What next?" in full
+    assert "10.1038/190576a0" in full and "What should I explain next?" in full
+    assert written["summary"].read_text().strip() == "Th"
+    assert "0:20 H1" in written["chapters"].read_text()
+    assert written["references"].read_text().startswith("• Sydney Brenner")
+    assert written["title"].read_text().strip() == "T"
+
+
+def test_glossary_is_parsed_deduplicated_and_lands_in_the_description(tmp_path):
+    """Viewers learning from the video get the vocabulary written down."""
+    d = _script_dict([])
+    d["glossary"] = [{"term": "c-ring", "meaning": "the rotor in the membrane"},
+                     {"term": "C-ring", "meaning": "duplicate, dropped"},
+                     {"term": "stator", "meaning": ""},
+                     {"term": "gamma subunit (γ)", "meaning": "the bent central shaft"}]
+    s = Script.from_dict(d, Channel(), None)
+    assert [t.term for t in s.glossary] == ["c-ring", "gamma subunit (γ)"]
+    body = build(s, [], Channel(), [], 0)
+    assert "Key terms\nc-ring: the rotor in the membrane\ngamma subunit (γ):" in body
+    assert "KEY TERMS" in s.as_brief()
+    written = write_parts(tmp_path / "d", s, [], Channel(), [], 0)
+    assert "c-ring" in written["glossary"].read_text()
+
+
+def test_glossary_accepts_a_mapping_and_is_optional():
+    d = _script_dict([])
+    d["glossary"] = {"F1": "the catalytic head"}
+    assert Script.from_dict(d, Channel(), None).glossary[0].term == "F1"
+    s = Script.from_dict(_script_dict([]), Channel(), None)
+    assert s.glossary == [] and "Key terms" not in build(s, [], Channel(), [], 0)

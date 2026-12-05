@@ -1,0 +1,337 @@
+{
+  "queries": [
+    "pinned by DOI"
+  ],
+  "references": [
+    {
+      "id": "R1",
+      "title": "Nucleotide sequence of the iap gene, responsible for alkaline phosphatase isozyme conversion in Escherichia coli, and identification of the gene product",
+      "authors": [
+        "Yoshizumi Ishino",
+        "Hideo Shinagawa",
+        "K Makino",
+        "Mitsuko Amemura",
+        "Akio Nakata"
+      ],
+      "year": 1987,
+      "venue": "Journal of Bacteriology",
+      "doi": "https://doi.org/10.1128/jb.169.12.5429-5433.1987",
+      "citations": 3194,
+      "url": "https://europepmc.org/articles/PMC213968",
+      "landmark": true,
+      "tags": [
+        "Bacterial Genetics and Biotechnology",
+        "Alkaline Phosphatase Research Studies",
+        "Biochemical and Molecular Research",
+        "iap gene",
+        "Escherichia coli",
+        "nucleotide sequence",
+        "signal peptide",
+        "membrane proteins",
+        "gene product identification",
+        "plasmid genes"
+      ]
+    },
+    {
+      "id": "R2",
+      "title": "Intervening Sequences of Regularly Spaced Prokaryotic Repeats Derive from Foreign Genetic Elements",
+      "authors": [
+        "Francisco J. M. Mojica",
+        "Chc)sar D\ufffdez-Villase\ufffdor",
+        "Jes\ufffds Garc\ufffda-Mart\ufffdnez",
+        "Elena Soria"
+      ],
+      "year": 2005,
+      "venue": "Journal of Molecular Evolution",
+      "doi": "https://doi.org/10.1007/s00239-004-0046-3",
+      "citations": 2842,
+      "url": "https://openalex.org/W1990487336",
+      "landmark": true,
+      "tags": [
+        "CRISPR and Genetic Engineering",
+        "Bacterial Genetics and Biotechnology",
+        "Bacteriophages and microbial interactions",
+        "CRISPR",
+        "CRISPR spacers",
+        "bacteriophages",
+        "conjugative plasmids",
+        "extrachromosomal elements",
+        "adaptive immunity",
+        "prokaryotic evolution",
+        "pathogenicity"
+      ]
+    },
+    {
+      "id": "R3",
+      "title": "CRISPR Provides Acquired Resistance Against Viruses in Prokaryotes",
+      "authors": [
+        "Rodolphe Barrangou",
+        "Christophe Fremaux",
+        "H\u00e9l\u00e8ne Deveau",
+        "Melissa Richards",
+        "Patrick Boyaval",
+        "Sylvain Moineau",
+        "Dennis A. Romero",
+        "Philippe Horvath"
+      ],
+      "year": 2007,
+      "venue": "Science",
+      "doi": "https://doi.org/10.1126/science.1138140",
+      "citations": 7556,
+      "url": "https://openalex.org/W2169244146",
+      "landmark": true,
+      "tags": [
+        "CRISPR and Genetic Engineering",
+        "Bacteriophages and microbial interactions",
+        "Bacterial Genetics and Biotechnology",
+        "CRISPR",
+        "phage resistance",
+        "cas genes",
+        "adaptive immunity"
+      ]
+    },
+    {
+      "id": "R4",
+      "title": "A Programmable Dual-RNA\u2013Guided DNA Endonuclease in Adaptive Bacterial Immunity",
+      "authors": [
+        "Martin J\u00ednek",
+        "Krzysztof Chylinski",
+        "Ines Fonfara",
+        "M. Hauer",
+        "Jennifer A. Doudna",
+        "Emmanuelle Charpentier"
+      ],
+      "year": 2012,
+      "venue": "Science",
+      "doi": "https://doi.org/10.1126/science.1225829",
+      "citations": 20371,
+      "url": "https://europepmc.org/articles/PMC6286148",
+      "landmark": true,
+      "tags": [
+        "CRISPR and Genetic Engineering",
+        "RNA regulation and disease",
+        "Bacterial Genetics and Biotechnology",
+        "CRISPR/Cas9",
+        "sequence-specific DNA cleavage",
+        "DNA double-strand breaks"
+      ]
+    },
+    {
+      "id": "R5",
+      "title": "Multiplex Genome Engineering Using CRISPR/Cas Systems",
+      "authors": [
+        "Le Cong",
+        "F. Ann Ran",
+        "David B.T. Cox",
+        "Shuailiang Lin",
+        "Robert P. J. Barretto",
+        "Naomi Habib",
+        "Patrick D. Hsu",
+        "Xuebing Wu",
+        "Wenyan Jiang",
+        "Luciano A. Marraffini",
+        "Feng Zhang"
+      ],
+      "year": 2013,
+      "venue": "Science",
+      "doi": "https://doi.org/10.1126/science.1231143",
+      "citations": 17258,
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/3795411",
+      "landmark": true,
+      "tags": [
+        "CRISPR and Genetic Engineering",
+        "RNA regulation and disease",
+        "CAR-T cell therapy research",
+        "CRISPR/Cas9",
+        "genome editing",
+        "RNA-guided DNA cleavage",
+        "nicking enzyme",
+        "homology-directed repair",
+        "single guide RNA",
+        "CRISPR arrays",
+        "human cells",
+        "mouse cells",
+        "mutagenesis"
+      ]
+    },
+    {
+      "id": "R6",
+      "title": "High-frequency off-target mutagenesis induced by CRISPR-Cas nucleases in human cells",
+      "authors": [
+        "Yanfang Fu",
+        "Jennifer A Foden",
+        "Cyd Khayter",
+        "Morgan L. Maeder",
+        "Deepak Reyon",
+        "J. Keith Joung",
+        "Jeffry D. Sander"
+      ],
+      "year": 2013,
+      "venue": "Nature Biotechnology",
+      "doi": "https://doi.org/10.1038/nbt.2623",
+      "citations": 3749,
+      "url": "http://europepmc.org/articles/PMC3773023",
+      "landmark": true,
+      "tags": [
+        "CRISPR and Genetic Engineering",
+        "RNA regulation and disease",
+        "RNA Interference and Gene Delivery",
+        "CRISPR/Cas9",
+        "off-target cleavage",
+        "RNA-guided nucleases",
+        "mismatch tolerance",
+        "genome editing",
+        "mutagenesis",
+        "human cells",
+        "off-target sites"
+      ]
+    },
+    {
+      "id": "R7",
+      "title": "Crystal Structure of Cas9 in Complex with Guide RNA and Target DNA",
+      "authors": [
+        "Hiroshi Nishimasu",
+        "F. Ann Ran",
+        "Patrick D. Hsu",
+        "Silvana Konermann",
+        "Soraya I. Shehata",
+        "Naoshi Dohmae",
+        "Ryuichiro Ishitani",
+        "Feng Zhang",
+        "Osamu Nureki"
+      ],
+      "year": 2014,
+      "venue": "Cell",
+      "doi": "https://doi.org/10.1016/j.cell.2014.02.001",
+      "citations": 2373,
+      "url": "https://www.cell.com/article/S0092867414001561/pdf",
+      "landmark": true,
+      "tags": [
+        "CRISPR and Genetic Engineering",
+        "RNA regulation and disease",
+        "Enzyme Structure and Function",
+        "Cas9",
+        "CRISPR/Cas9",
+        "single guide RNA",
+        "Streptococcus pyogenes",
+        "crystal structure",
+        "HNH nuclease",
+        "protospacer adjacent motif",
+        "genome editing"
+      ]
+    },
+    {
+      "id": "R8",
+      "title": "Structural basis of PAM-dependent target DNA recognition by the Cas9 endonuclease",
+      "authors": [
+        "Carolin Anders",
+        "Ole Niewoehner",
+        "Alessia Duerst",
+        "Martin J\u00ednek"
+      ],
+      "year": 2014,
+      "venue": "Nature",
+      "doi": "https://doi.org/10.1038/nature13579",
+      "citations": 1555,
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/4176945",
+      "landmark": true,
+      "tags": [
+        "CRISPR and Genetic Engineering",
+        "DNA and Nucleic Acid Chemistry",
+        "RNA regulation and disease",
+        "Cas9",
+        "protospacer adjacent motif",
+        "RNA-guided DNA endonuclease",
+        "CRISPR/Cas9",
+        "Streptococcus pyogenes",
+        "DNA duplex structure",
+        "DNA strand separation",
+        "C-terminal domain",
+        "genome editing"
+      ]
+    },
+    {
+      "id": "R9",
+      "title": "Programmable editing of a target base in genomic DNA without double-stranded DNA cleavage",
+      "authors": [
+        "Alexis C. Komor",
+        "Y. Bill Kim",
+        "Michael S. Packer",
+        "John A. Zuris",
+        "David R. Liu"
+      ],
+      "year": 2016,
+      "venue": "Nature",
+      "doi": "https://doi.org/10.1038/nature17946",
+      "citations": 6099,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4873371/",
+      "landmark": false,
+      "tags": [
+        "CRISPR and Genetic Engineering",
+        "RNA regulation and disease",
+        "DNA Repair Mechanisms",
+        "base editing",
+        "CRISPR/Cas9",
+        "cytidine deaminase",
+        "point mutation correction",
+        "Cas9 nickase",
+        "DNA repair",
+        "guide RNA",
+        "genome editing",
+        "human disease models"
+      ]
+    },
+    {
+      "id": "R10",
+      "title": "CRISPR-Cas9 Gene Editing for Sickle Cell Disease and \u03b2-Thalassemia",
+      "authors": [
+        "Haydar Frangoul",
+        "David Altshuler",
+        "Maria Domenica Cappellini",
+        "Yi-Shan Chen",
+        "Jennifer Domm",
+        "Brenda K. Eustace",
+        "Juergen L. Foell",
+        "Josu de la Fuente",
+        "Stephan A. Grupp",
+        "Rupert Handgretinger",
+        "Tony W. Ho",
+        "Antonis Kattamis",
+        "Andrew M. Kernytsky",
+        "Julie A. Lekstrom-Himes",
+        "Amanda M. Li",
+        "Franco Locatelli",
+        "Markus Y. Mapara",
+        "Mariane de Montalembert",
+        "Damiano Rondelli",
+        "Akshay Sharma",
+        "Sujit Sheth",
+        "Sandeep Soni",
+        "Martin H. Steinberg",
+        "Donna Ann Wall",
+        "Angela Yen",
+        "Selim Corbacioglu"
+      ],
+      "year": 2020,
+      "venue": "New England Journal of Medicine",
+      "doi": "https://doi.org/10.1056/nejmoa2031054",
+      "citations": 2395,
+      "url": "https://www.nejm.org/doi/pdf/10.1056/NEJMoa2031054?articleTools=true",
+      "landmark": false,
+      "tags": [
+        "Hemoglobinopathies and Related Disorders",
+        "CRISPR and Genetic Engineering",
+        "Virus-based gene therapy research",
+        "sickle cell disease",
+        "beta-thalassemia",
+        "CRISPR/Cas9 genome editing",
+        "fetal hemoglobin",
+        "hematopoietic stem cell transplantation",
+        "autologous hematopoietic stem cells",
+        "electroporation",
+        "transfusion independence",
+        "vaso-occlusive crisis"
+      ]
+    }
+  ]
+}

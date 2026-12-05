@@ -1,0 +1,348 @@
+{
+  "queries": [
+    "pinned by DOI"
+  ],
+  "references": [
+    {
+      "id": "R1",
+      "title": "Coupling of Phosphorylation to Electron and Hydrogen Transfer by a Chemi-Osmotic type of Mechanism",
+      "authors": [
+        "Peter D. Mitchell"
+      ],
+      "year": 1961,
+      "venue": "Nature",
+      "doi": "https://doi.org/10.1038/191144a0",
+      "citations": 5785,
+      "url": "https://openalex.org/W1964126982",
+      "landmark": true,
+      "tags": [
+        "ATP Synthase and ATPases Research",
+        "Mitochondrial Function and Pathology",
+        "Photosynthetic Processes and Mechanisms",
+        "chemiosmotic mechanism",
+        "ATP synthase",
+        "phosphorylation",
+        "electron transfer",
+        "hydrogen transfer",
+        "mitochondrial ATP production",
+        "proton gradient"
+      ]
+    },
+    {
+      "id": "R2",
+      "title": "CHEMIOSMOTIC COUPLING IN OXIDATIVE AND PHOTOSYNTHETIC PHOSPHORYLATION",
+      "authors": [
+        "Peter D. Mitchell"
+      ],
+      "year": 1966,
+      "venue": "Biological reviews/Biological reviews of the Cambridge Philosophical Society",
+      "doi": "https://doi.org/10.1111/j.1469-185x.1966.tb01501.x",
+      "citations": 3756,
+      "url": "https://openalex.org/W2077996001",
+      "landmark": true,
+      "tags": [
+        "ATP Synthase and ATPases Research",
+        "Photosynthetic Processes and Mechanisms",
+        "Mitochondrial Function and Pathology",
+        "chemiosmotic coupling",
+        "oxidative phosphorylation",
+        "photophosphorylation",
+        "proton gradient",
+        "ATP production",
+        "mitochondrial respiration",
+        "chloroplast respiration"
+      ]
+    },
+    {
+      "id": "R3",
+      "title": "The binding change mechanism for ATP synthase — Some probabilities and possibilities",
+      "authors": [
+        "Paul David Boyer"
+      ],
+      "year": 1993,
+      "venue": "Biochimica et Biophysica Acta (BBA) - Bioenergetics",
+      "doi": "https://doi.org/10.1016/0005-2728(93)90063-l",
+      "citations": 1155,
+      "url": "https://openalex.org/W1967213708",
+      "landmark": true,
+      "tags": [
+        "ATP Synthase and ATPases Research",
+        "Enzyme Structure and Function",
+        "Protein Structure and Dynamics",
+        "ATP synthase",
+        "F1-ATPase",
+        "F0-ATPase",
+        "protein structure",
+        "conformational change",
+        "catalysis",
+        "ATP synthesis mechanism"
+      ]
+    },
+    {
+      "id": "R4",
+      "title": "Structure at 2.8 Å resolution of F1-ATPase from bovine heart mitochondria",
+      "authors": [
+        "Jan Pieter Abrahams",
+        "Andrew G. W. Leslie",
+        "René Lutter",
+        "John E. Walker"
+      ],
+      "year": 1994,
+      "venue": "Nature",
+      "doi": "https://doi.org/10.1038/370621a0",
+      "citations": 3484,
+      "url": "https://openalex.org/W2071950147",
+      "landmark": true,
+      "tags": [
+        "ATP Synthase and ATPases Research",
+        "Enzyme Structure and Function",
+        "Protein Structure and Dynamics",
+        "F1-ATPase",
+        "ATP synthase",
+        "bovine heart mitochondria",
+        "crystal structure",
+        "catalytic mechanism",
+        "catalytic cycle",
+        "gamma subunit rotation",
+        "alpha-helical domain"
+      ]
+    },
+    {
+      "id": "R5",
+      "title": "Direct observation of the rotation of F1-ATPase",
+      "authors": [
+        "Hiroyuki Noji",
+        "Ryohei Yasuda",
+        "Masasuke Yoshida",
+        "Kazuhiko Kinosita"
+      ],
+      "year": 1997,
+      "venue": "Nature",
+      "doi": "https://doi.org/10.1038/386299a0",
+      "citations": 2552,
+      "url": "https://openalex.org/W2074033410",
+      "landmark": true,
+      "tags": [
+        "ATP Synthase and ATPases Research",
+        "Force Microscopy Techniques and Applications",
+        "Advanced Fluorescence Microscopy Techniques",
+        "F1-ATPase",
+        "rotary motor",
+        "gamma subunit rotation",
+        "single-molecule rotation",
+        "H+-ATP synthase",
+        "rotary torque",
+        "counterclockwise rotation",
+        "bacterial flagellum"
+      ]
+    },
+    {
+      "id": "R6",
+      "title": "THE ATP SYNTHASE—A SPLENDID MOLECULAR MACHINE",
+      "authors": [
+        "Paul David Boyer"
+      ],
+      "year": 1997,
+      "venue": "Annual Review of Biochemistry",
+      "doi": "https://doi.org/10.1146/annurev.biochem.66.1.717",
+      "citations": 2254,
+      "url": "https://openalex.org/W1964976203",
+      "landmark": true,
+      "tags": [
+        "ATP Synthase and ATPases Research",
+        "Enzyme Structure and Function",
+        "Protein Structure and Dynamics",
+        "ATP synthase",
+        "F1-ATPase",
+        "F0-ATPase",
+        "mitochondrial ATP synthase",
+        "gamma subunit rotation",
+        "nucleotide binding",
+        "ATP hydrolysis",
+        "ATP production",
+        "proton translocation",
+        "X-ray crystal structure",
+        "mutation analysis"
+      ]
+    },
+    {
+      "id": "R7",
+      "title": "Molecular Architecture of the Rotary Motor in ATP Synthase",
+      "authors": [
+        "Daniela Stock",
+        "Andrew G. W. Leslie",
+        "John E. Walker"
+      ],
+      "year": 1999,
+      "venue": "Science",
+      "doi": "https://doi.org/10.1126/science.286.5445.1700",
+      "citations": 1486,
+      "url": "https://openalex.org/W1964051078",
+      "landmark": true,
+      "tags": [
+        "ATP Synthase and ATPases Research",
+        "Enzyme Structure and Function",
+        "Advanced Electron Microscopy Techniques and Applications",
+        "ATP synthase",
+        "rotary motor",
+        "proton motive force",
+        "ATP production",
+        "crystal structure",
+        "molecular architecture",
+        "interhelical loops"
+      ]
+    },
+    {
+      "id": "R8",
+      "title": "Resolution of distinct rotational substeps by submillisecond kinetic analysis of F1-ATPase",
+      "authors": [
+        "Ryohei Yasuda",
+        "Hiroyuki Noji",
+        "Masasuke Yoshida",
+        "Kazuhiko Kinosita",
+        "Hiroyasu Itoh"
+      ],
+      "year": 2001,
+      "venue": "Nature",
+      "doi": "https://doi.org/10.1038/35073513",
+      "citations": 900,
+      "url": "https://openalex.org/W2134780839",
+      "landmark": true,
+      "tags": [
+        "ATP Synthase and ATPases Research",
+        "Protein Structure and Dynamics",
+        "Force Microscopy Techniques and Applications",
+        "F1-ATPase",
+        "rotary motor",
+        "gamma subunit rotation",
+        "ATP hydrolysis mechanism",
+        "ATP binding",
+        "ATP production",
+        "high-speed imaging",
+        "kinetic analysis"
+      ]
+    },
+    {
+      "id": "R9",
+      "title": "Bioenergetic cost of making an adenosine triphosphate molecule in animal mitochondria",
+      "authors": [
+        "Ian N. Watt",
+        "M.G. Montgomery",
+        "Michael J. Runswick",
+        "Andrew G. W. Leslie",
+        "John E. Walker"
+      ],
+      "year": 2010,
+      "venue": "Proceedings of the National Academy of Sciences",
+      "doi": "https://doi.org/10.1073/pnas.1011099107",
+      "citations": 601,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2947889/",
+      "landmark": true,
+      "tags": [
+        "ATP Synthase and ATPases Research",
+        "Mitochondrial Function and Pathology",
+        "Enzyme Structure and Function",
+        "F-ATPase",
+        "mitochondrial ATP synthase",
+        "bioenergetics",
+        "ATP production",
+        "proton motive force",
+        "C ring",
+        "subunit c",
+        "proton translocation",
+        "proton stoichiometry",
+        "mitochondrial respiration"
+      ]
+    },
+    {
+      "id": "R10",
+      "title": "Horizontal membrane-intrinsic α-helices in the stator a-subunit of an F-type ATP synthase",
+      "authors": [
+        "Matteo Allegretti",
+        "Niklas Klusch",
+        "Deryck J. Mills",
+        "Janet Vonck",
+        "Werner Kühlbrandt",
+        "Karen M. Davies"
+      ],
+      "year": 2015,
+      "venue": "Nature",
+      "doi": "https://doi.org/10.1038/nature14185",
+      "citations": 301,
+      "url": "https://openalex.org/W2047428998",
+      "landmark": true,
+      "tags": [
+        "ATP Synthase and ATPases Research",
+        "Advanced Electron Microscopy Techniques and Applications",
+        "Enzyme Structure and Function",
+        "F-type ATP synthase",
+        "mitochondrial ATP synthase",
+        "A subunit",
+        "proton translocation",
+        "rotary catalysis",
+        "ATP production",
+        "Polytomella",
+        "green algae",
+        "proton channel"
+      ]
+    },
+    {
+      "id": "R11",
+      "title": "Structure and Mechanisms of F-Type ATP Synthases",
+      "authors": [
+        "Werner Kühlbrandt"
+      ],
+      "year": 2019,
+      "venue": "Annual Review of Biochemistry",
+      "doi": "https://doi.org/10.1146/annurev-biochem-013118-110903",
+      "citations": 483,
+      "url": "https://openalex.org/W2925284108",
+      "landmark": false,
+      "tags": [
+        "ATP Synthase and ATPases Research",
+        "Advanced Electron Microscopy Techniques and Applications",
+        "Enzyme Structure and Function",
+        "F1FO-ATP synthase",
+        "F-type ATP synthase",
+        "rotary catalysis",
+        "power stroke",
+        "chloroplast ATP synthase",
+        "redox switch",
+        "ATP synthesis mechanism",
+        "cryo-EM structure"
+      ]
+    },
+    {
+      "id": "R12",
+      "title": "Structure of the dimeric ATP synthase from bovine mitochondria",
+      "authors": [
+        "T.E. Spikes",
+        "M.G. Montgomery",
+        "John E. Walker"
+      ],
+      "year": 2020,
+      "venue": "Proceedings of the National Academy of Sciences",
+      "doi": "https://doi.org/10.1073/pnas.2013998117",
+      "citations": 233,
+      "url": "https://doi.org/10.1073/pnas.2013998117",
+      "landmark": false,
+      "tags": [
+        "ATP Synthase and ATPases Research",
+        "Enzyme Structure and Function",
+        "Advanced Electron Microscopy Techniques and Applications",
+        "ATP synthase",
+        "bovine mitochondria",
+        "proton channel",
+        "Grotthuss mechanism",
+        "peripheral stalk",
+        "stator",
+        "wedge structure",
+        "B subunit",
+        "cardiolipin",
+        "monomer-monomer interface",
+        "mitochondrial cristae",
+        "rotational states"
+      ]
+    }
+  ]
+}

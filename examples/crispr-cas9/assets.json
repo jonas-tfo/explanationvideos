@@ -1,0 +1,470 @@
+{
+ "assets": [
+  {
+   "name": "cas9_hero",
+   "pdb": "5F9R",
+   "caption": "Cas9 holding its guide RNA, clamped onto target DNA; full turntable, loops seamlessly",
+   "frames": 192,
+   "fps": 24,
+   "samples": 40,
+   "view": {
+    "rotation": [
+     0,
+     0,
+     60
+    ]
+   },
+   "motion": {
+    "spin": [
+     0,
+     358.125
+    ]
+   },
+   "layers": [
+    {
+     "name": "protein",
+     "chains": [
+      "B"
+     ],
+     "style": "surface",
+     "color": "#7aa2f7"
+    },
+    {
+     "name": "rna",
+     "chains": [
+      "A"
+     ],
+     "style": "cartoon",
+     "color": "#f7a541"
+    },
+    {
+     "name": "target",
+     "chains": [
+      "C"
+     ],
+     "style": "cartoon",
+     "color": "#4fd1c5"
+    },
+    {
+     "name": "nontarget",
+     "chains": [
+      "D"
+     ],
+     "style": "cartoon",
+     "color": "#9ae6b4"
+    }
+   ]
+  },
+  {
+   "name": "dna_spin",
+   "pdb": "1BNA",
+   "caption": "B-form DNA double helix, cartoon, one full turn about its axis (loops seamlessly)",
+   "frames": 96,
+   "fps": 24,
+   "samples": 32,
+   "view": {
+    "align": "x",
+    "lens": 85,
+    "margin": 1.0
+   },
+   "motion": {
+    "tilt": [
+     0,
+     356.25
+    ]
+   },
+   "layers": [
+    {
+     "name": "strand_a",
+     "chains": [
+      "A"
+     ],
+     "style": "cartoon",
+     "color": "#4fd1c5"
+    },
+    {
+     "name": "strand_b",
+     "chains": [
+      "B"
+     ],
+     "style": "cartoon",
+     "color": "#9ae6b4"
+    }
+   ]
+  },
+  {
+   "name": "cas9_guide_reveal",
+   "pdb": "4ZT0",
+   "caption": "Cas9 + single-guide RNA: protein turns to glass, revealing the RNA threaded through it",
+   "frames": 168,
+   "fps": 24,
+   "samples": 48,
+   "view": {
+    "rotation": [
+     0,
+     0,
+     20
+    ]
+   },
+   "motion": {
+    "spin": [
+     0,
+     75
+    ]
+   },
+   "layers": [
+    {
+     "name": "protein",
+     "chains": [
+      "A"
+     ],
+     "style": "surface",
+     "color": "#7aa2f7",
+     "alpha": [
+      1.0,
+      0.16
+     ],
+     "fade": [
+      0.2,
+      0.7
+     ]
+    },
+    {
+     "name": "rna",
+     "chains": [
+      "B"
+     ],
+     "style": "cartoon",
+     "color": "#f7a541",
+     "glow": 0.15
+    }
+   ]
+  },
+  {
+   "name": "cas9_lobes",
+   "pdb": "4ZT0",
+   "caption": "Cas9's two lobes: recognition lobe (REC) and nuclease lobe (NUC), guide RNA between",
+   "frames": 120,
+   "fps": 24,
+   "samples": 40,
+   "view": {
+    "rotation": [
+     0,
+     0,
+     20
+    ]
+   },
+   "motion": {
+    "spin": [
+     75,
+     130
+    ]
+   },
+   "layers": [
+    {
+     "name": "rec",
+     "select": "chainID A and resid 94:717",
+     "style": "surface",
+     "color": "#7aa2f7"
+    },
+    {
+     "name": "nuc",
+     "select": "chainID A and (resid 1:93 or resid 718:1368)",
+     "style": "surface",
+     "color": "#c084fc"
+    },
+    {
+     "name": "rna",
+     "chains": [
+      "B"
+     ],
+     "style": "cartoon",
+     "color": "#f7a541"
+    }
+   ]
+  },
+  {
+   "name": "rloop_reveal",
+   "pdb": "5F9R",
+   "caption": "Target DNA arrives, the protein turns to glass early, then the R-loop and PAM stay readable while the camera travels",
+   "frames": 192,
+   "fps": 24,
+   "samples": 48,
+   "view": {
+    "rotation": [
+     0,
+     0,
+     60
+    ]
+   },
+   "motion": {
+    "spin": [
+     -20,
+     90
+    ]
+   },
+   "layers": [
+    {
+     "name": "protein",
+     "chains": [
+      "B"
+     ],
+     "style": "surface",
+     "color": "#7aa2f7",
+     "alpha": [
+      1.0,
+      0.14
+     ],
+     "fade": [
+      0.18,
+      0.42
+     ]
+    },
+    {
+     "name": "rna",
+     "chains": [
+      "A"
+     ],
+     "style": "cartoon",
+     "color": "#f7a541"
+    },
+    {
+     "name": "target",
+     "chains": [
+      "C"
+     ],
+     "style": "cartoon",
+     "color": "#4fd1c5",
+     "offset": [
+      0,
+      -60,
+      -260
+     ],
+     "arrive": [
+      0.0,
+      0.26
+     ]
+    },
+    {
+     "name": "nontarget",
+     "select": "chainID D and not resid 21:23",
+     "style": "cartoon",
+     "color": "#9ae6b4",
+     "offset": [
+      0,
+      -60,
+      -260
+     ],
+     "arrive": [
+      0.0,
+      0.4
+     ]
+    },
+    {
+     "name": "pam",
+     "select": "chainID D and resid 21:23",
+     "style": "cartoon",
+     "color": "#ff5c8a",
+     "glow": 0.6,
+     "offset": [
+      0,
+      -60,
+      -260
+     ],
+     "arrive": [
+      0.0,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nuclease_sites",
+   "pdb": "5F9R",
+   "caption": "Glass Cas9 with its two blades: HNH (pink) and RuvC (violet) positioned on either DNA strand",
+   "frames": 144,
+   "fps": 24,
+   "samples": 48,
+   "view": {
+    "rotation": [
+     0,
+     0,
+     60
+    ]
+   },
+   "motion": {
+    "spin": [
+     70,
+     140
+    ]
+   },
+   "layers": [
+    {
+     "name": "protein",
+     "select": "chainID B and (resid 60:93 or resid 94:717 or resid 1099:1368)",
+     "style": "surface",
+     "color": "#7aa2f7",
+     "alpha": 0.12
+    },
+    {
+     "name": "hnh",
+     "select": "chainID B and resid 775:908",
+     "style": "surface",
+     "color": "#ff5c8a",
+     "glow": 0.25
+    },
+    {
+     "name": "ruvc",
+     "select": "chainID B and (resid 1:59 or resid 718:769 or resid 909:1098)",
+     "style": "surface",
+     "color": "#c084fc",
+     "glow": 0.25
+    },
+    {
+     "name": "rna",
+     "chains": [
+      "A"
+     ],
+     "style": "cartoon",
+     "color": "#f7a541"
+    },
+    {
+     "name": "target",
+     "chains": [
+      "C"
+     ],
+     "style": "cartoon",
+     "color": "#4fd1c5"
+    },
+    {
+     "name": "nontarget",
+     "chains": [
+      "D"
+     ],
+     "style": "cartoon",
+     "color": "#9ae6b4"
+    }
+   ]
+  },
+  {
+   "name": "cas9_icon",
+   "pdb": "4ZT0",
+   "caption": "Small still of Cas9 with its guide, for schematic scenes",
+   "frames": 1,
+   "samples": 64,
+   "width": 900,
+   "height": 900,
+   "view": {
+    "rotation": [
+     0,
+     0,
+     20
+    ]
+   },
+   "layers": [
+    {
+     "name": "protein",
+     "chains": [
+      "A"
+     ],
+     "style": "surface",
+     "color": "#7aa2f7"
+    },
+    {
+     "name": "rna",
+     "chains": [
+      "B"
+     ],
+     "style": "cartoon",
+     "color": "#f7a541"
+    }
+   ]
+  },
+  {
+   "name": "bacterium_cell",
+   "shape": "bacterium",
+   "caption": "A rod-shaped bacterium: translucent cell, circular chromosome, helical flagella; turns about its long axis, loops seamlessly",
+   "frames": 96,
+   "fps": 24,
+   "samples": 32,
+   "width": 1200,
+   "height": 760,
+   "view": {
+    "rotation": [
+     14,
+     90,
+     0
+    ],
+    "margin": 1.2
+   },
+   "motion": {
+    "tilt": [
+     0,
+     356.25
+    ]
+   },
+   "layers": [
+    {
+     "name": "body",
+     "color": "#3b8f6e",
+     "alpha": 0.34
+    },
+    {
+     "name": "nucleoid",
+     "color": "#9ae6b4"
+    },
+    {
+     "name": "flagella",
+     "color": "#5fcf9e"
+    }
+   ]
+  },
+  {
+   "name": "phage_particle",
+   "shape": "phage",
+   "caption": "A tailed bacteriophage: icosahedral head packed with DNA, sheath, baseplate and six tail fibres; slow turntable, loops seamlessly",
+   "frames": 120,
+   "fps": 24,
+   "samples": 32,
+   "width": 820,
+   "height": 1000,
+   "view": {
+    "rotation": [
+     8,
+     0,
+     0
+    ],
+    "margin": 1.16
+   },
+   "motion": {
+    "spin": [
+     0,
+     357.0
+    ]
+   },
+   "layers": [
+    {
+     "name": "head",
+     "color": "#c084fc",
+     "alpha": 0.5
+    },
+    {
+     "name": "dna",
+     "color": "#f7a541"
+    },
+    {
+     "name": "tail",
+     "color": "#a855f7"
+    },
+    {
+     "name": "baseplate",
+     "color": "#a855f7"
+    },
+    {
+     "name": "fibers",
+     "color": "#c084fc"
+    }
+   ]
+  }
+ ]
+}

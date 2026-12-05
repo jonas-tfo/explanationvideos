@@ -51,3 +51,29 @@ def test_extract_json_tolerates_fences_and_chatter():
 def test_extract_python_picks_longest_block():
     text = "```python\nx=1\n```\nand\n```python\nfrom manim import *\nclass A: pass\n```"
     assert "class A" in extract_python(text)
+
+
+def test_unrenderable_author_names_are_dropped_not_printed():
+    """Some publisher deposits are mis-encoded at source; never print U+FFFD."""
+    from explainer.research import Reference
+
+    ref = Reference(id="R1", title="Intervening Sequences", year=2005,
+                    authors=["Francisco J. M. Mojica", "C�sar D�ez",
+                             "Jes�s Garc�a", "Elena Soria"],
+                    venue="J Mol Evol", doi="https://doi.org/10.1007/s00239-004-0046-3")
+    names, dropped = ref.printable_authors()
+    assert names == ["Francisco J. M. Mojica", "Elena Soria"] and dropped
+    assert "�" not in ref.full()
+    assert "�" not in ref.short()
+    assert "et al." in ref.full(), "a truncated author list must say so"
+    assert ref.short() == "Mojica et al., 2005"
+    assert "10.1007/s00239-004-0046-3" in ref.full()
+
+
+def test_clean_author_lists_are_unaffected():
+    from explainer.research import Reference
+
+    ref = Reference(id="R1", title="t", year=2012, venue="Science", doi=None,
+                    authors=["Martin Jínek", "Jennifer Doudna"])
+    assert ref.printable_authors() == (["Martin Jínek", "Jennifer Doudna"], False)
+    assert ref.short() == "Jínek & Doudna, 2012"

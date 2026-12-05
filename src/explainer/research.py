@@ -44,11 +44,27 @@ class Reference:
     tags: list[str] = field(default_factory=list)  # OpenAlex topics + keywords
 
     # -- formatting --------------------------------------------------------
+    def printable_authors(self) -> tuple[list[str], bool]:
+        """Author names that can actually be shown, and whether any were dropped.
+
+        Some publisher deposits are mis-encoded at source — OpenAlex and
+        Crossref agree on the mojibake, so it cannot be repaired from
+        metadata — and a reference list reading "Jes\ufffds Garc\ufffda" looks
+        like the channel cannot spell its sources' names. Dropping the
+        unrenderable names and keeping "et al." is wrong by omission rather
+        than wrong on the page.
+        """
+        good = [a for a in self.authors if "\ufffd" not in a]
+        return good, len(good) != len(self.authors)
+
     def short(self) -> str:
         """On-screen form: 'Karikó & Weissman, 2008'."""
-        if not self.authors:
+        authors, dropped = self.printable_authors()
+        if not authors:
             return f"{self.title[:30]}, {self.year or 'n.d.'}"
-        last = [a.split()[-1] for a in self.authors]
+        last = [a.split()[-1] for a in authors]
+        if dropped and len(last) < 3:
+            return f"{last[0]} et al., {self.year or 'n.d.'}"
         if len(last) == 1:
             who = last[0]
         elif len(last) == 2:
@@ -59,7 +75,8 @@ class Reference:
 
     def full(self) -> str:
         """Description form, with a resolvable link."""
-        authors = ", ".join(self.authors[:4]) + (" et al." if len(self.authors) > 4 else "")
+        names, dropped = self.printable_authors()
+        authors = ", ".join(names[:4]) + (" et al." if len(names) > 4 or dropped else "")
         bits = [f"{authors} ({self.year or 'n.d.'}). {self.title}."]
         if self.venue:
             bits.append(f"{self.venue}.")
@@ -270,6 +287,35 @@ def gather(queries: list[str], limit: int = 6, min_citations: int = 5,
     for i, ref in enumerate(chosen, 1):
         ref.id = f"R{i}"
     return Research(queries=queries, references=chosen)
+
+
+def fetch_doi(doi: str) -> Reference | None:
+    """Look up one paper by DOI. Lets a user pin a reference they know matters
+    (the 2007 phage-resistance paper, a clinical trial) while keeping the rule
+    that nothing reaches the script unless OpenAlex confirms it exists."""
+    doi = doi.strip().removeprefix("https://doi.org/").removeprefix("doi:")
+    url = f"{OPENALEX}/doi:{urllib.parse.quote(doi)}?select={SELECT}"
+    try:
+        ref = _parse(_get(url))
+    except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
+        return None
+    if ref:
+        ref.landmark = (ref.year or 9999) < ORIGINS_BEFORE
+    return ref
+
+
+def merge(research: Research | None, extra: list[Reference]) -> Research:
+    """Add pinned references to a gathered set, dedupe, renumber chronologically."""
+    refs = list(research.references) if research else []
+    seen = {_key(r) for r in refs}
+    for ref in extra:
+        if ref and _key(ref) not in seen:
+            refs.append(ref)
+            seen.add(_key(ref))
+    refs.sort(key=lambda r: (r.year or 9999))
+    for i, ref in enumerate(refs, 1):
+        ref.id = f"R{i}"
+    return Research(queries=research.queries if research else [], references=refs)
 
 
 _CITE_RE = re.compile(r"\bR\d+\b")

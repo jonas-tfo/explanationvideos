@@ -1,0 +1,78 @@
+{
+  "title": "ATP Synthase: The Rotary Motor That Powers Your Cells",
+  "thesis": "ATP synthase is two rotary motors on one shaft: a flow of protons turns a ring in the membrane, and the turning shaft forces three catalytic sites through a cycle that squeezes out ATP.",
+  "hook": "In 1997, a team in Japan took a single enzyme, fixed it upside down to a sheet of glass, and attached a fluorescent filament to its middle, a filament about a hundred times longer than the enzyme itself. Then they added ATP, the molecule cells spend as fuel. Under the microscope, the filament began to turn. Always in the same direction, like a propeller. The enzyme was a rotary motor, built out of protein. In your cells, the same machine runs the other way. It is turned by a current of protons, and every full turn makes three molecules of ATP. It is called ATP synthase, and it makes most of the ATP you use.",
+  "intro_visual": "A schematic of the 1997 experiment: a glass slide, the enzyme's head fixed to it, a long filament on the central shaft turning in steps; then the real ATP synthase structure turning slowly under the title",
+  "kicker": "biochemistry",
+  "thumbnail_texts": [
+    "A Motor Inside You",
+    "Protons Turn This",
+    "Three ATP Per Turn"
+  ],
+  "next_topics": [
+    "how the electron transport chain pumps protons",
+    "kinesin, the protein that walks"
+  ],
+  "glossary": [
+    {"term": "ATP (adenosine triphosphate)", "meaning": "The molecule cells spend for energy; splitting off one phosphate leaves ADP, adenosine diphosphate."},
+    {"term": "mitochondrial matrix", "meaning": "The space enclosed by the inner mitochondrial membrane, where the F1 head sits and ATP is released."},
+    {"term": "intermembrane space", "meaning": "The narrow gap between the outer and inner mitochondrial membranes, where pumped protons build up."},
+    {"term": "cristae", "meaning": "The folds of the inner mitochondrial membrane; rows of paired ATP synthases shape their sharp edges."},
+    {"term": "chemiosmotic coupling", "meaning": "Peter Mitchell's 1961 idea that the energy of food is stored as a proton gradient across a membrane before it is turned into ATP."},
+    {"term": "proton-motive force", "meaning": "The energy stored in that gradient: a pH difference plus a voltage across the membrane."},
+    {"term": "Fo (F-o)", "meaning": "The membrane part of ATP synthase. The o is the letter o, for oligomycin, an antibiotic that binds and blocks it."},
+    {"term": "F1 (F-one)", "meaning": "The part of ATP synthase that projects into the matrix and makes ATP."},
+    {"term": "rotor", "meaning": "The parts that turn: the c-ring and the central stalk."},
+    {"term": "stator", "meaning": "The parts that hold still: the alpha-three-beta-three head, the peripheral stalk and subunit a."},
+    {"term": "c-ring (c subunits)", "meaning": "A ring of identical c subunits in the membrane, eight in human and cow mitochondria; each carries one glutamate that can hold a proton."},
+    {"term": "subunit a", "meaning": "The fixed membrane subunit beside the c-ring; it holds two half-channels and an essential arginine."},
+    {"term": "central stalk (γ, δ, ε)", "meaning": "The rotor's shaft: gamma is the long bent axle, and delta and epsilon at its foot grip the c-ring."},
+    {"term": "α₃β₃ head", "meaning": "Three alpha and three beta subunits alternating round gamma; the catalytic sites sit mostly on the beta subunits."},
+    {"term": "peripheral stalk (OSCP, b, d, F6)", "meaning": "The stator arm down one side, from OSCP on top of the head to the membrane, holding the head still while the shaft turns."},
+    {"term": "binding change mechanism", "meaning": "Paul Boyer's model: each catalytic site cycles open, loose and tight, and the energy is spent releasing finished ATP. Walker's structure caught the three states, named βE, βDP and βTP."}
+  ],
+  "sections": [
+    {
+      "id": "proton_battery",
+      "heading": "A Battery Made of Protons",
+      "narration": "Start with where the energy comes from. Food is broken down, and its electrons are handed along a chain of proteins in the inner membrane of the mitochondrion. Mitochondria have two membranes. The outer one is smooth. The inner one is folded into deep ridges called cristae, which pack in more membrane. The space enclosed by the inner membrane is the matrix, and the narrow gap between the two membranes is the intermembrane space. As electrons pass along the chain, the proteins use their energy to pump protons, which are hydrogen ions, out of the matrix and into the intermembrane space. In 1961, Peter Mitchell proposed that this is the whole trick. The energy of food is first stored as a difference in protons across a membrane, and only then turned into ATP. He called it chemiosmotic coupling, and for years most biochemists thought he was wrong. They were searching for a high energy chemical intermediate that never turned up. The stored energy has two parts. There are more protons outside than inside, which is a difference in pH. And there is more positive charge outside, which is a voltage across the membrane. Together, Mitchell called them the proton motive force. The protons are pushed back towards the matrix, but the membrane barely lets them through. The way back in that does useful work runs through ATP synthase.",
+      "visual": "A drawn mitochondrion with outer membrane, folded inner membrane and labelled matrix, cristae and intermembrane space; zoom to a stretch of lipid bilayer with three pump proteins pushing proton dots upwards until they crowd the top side; two chips build the proton-motive force: pH difference plus voltage; one ATP synthase silhouette in the membrane with protons queueing at it",
+      "cites": ["R1", "R2"]
+    },
+    {
+      "id": "anatomy",
+      "heading": "Two Motors, One Shaft",
+      "narration": "ATP synthase is two motors joined by a shaft, and each part has a name worth learning. The lower half sits in the membrane and is called Fo. That is the letter o, not a zero. It stands for oligomycin, an antibiotic that binds this part and jams it. The upper half projects into the matrix and is called F1. Now the parts, in the order they assemble. In the membrane is the c-ring, a ring of identical c subunits. In your mitochondria there are eight of them. Beside the ring sits subunit a, which does not turn. Rising out of the ring is the central stalk, made of three subunits: gamma, the long bent shaft, with delta and epsilon at its foot, gripping the ring. On top sits the catalytic head: three alpha subunits and three beta subunits, alternating like the segments of an orange. The beta subunits are where ATP is made. Finally, the peripheral stalk runs down one side, from a cap on the head called OSCP, the oligomycin sensitivity conferral protein, down through subunits b, d and F6 to the membrane. That gives the one distinction that explains everything else. The c-ring and the central stalk form the rotor, which turns. The head, the peripheral stalk and subunit a form the stator, which must not turn. The peripheral stalk is there to hold the head still, so that the shaft turns inside it. In mitochondria, these machines also pair up, and rows of the pairs bend the inner membrane into the sharp edges of the cristae.",
+      "visual": "The real bovine structure assembling part by part, each part labelled with a tracking chip as it arrives: c-ring, subunit a, central stalk with gamma, delta and epsilon, the alpha and beta subunits, OSCP and the peripheral stalk; then the whole machine turning with brackets for Fo and F1, and a two-column legend of rotor and stator parts",
+      "cites": ["R4", "R7", "R11", "R12"]
+    },
+    {
+      "id": "proton_turbine",
+      "heading": "How Protons Turn the Rotor",
+      "narration": "Here is how a flow of protons becomes rotation. Each c subunit is a hairpin of two helices crossing the membrane, and halfway across, each one carries a single glutamate, an amino acid that can hold a proton. A glutamate holding a proton is neutral, and a neutral side chain can sit facing the oily interior of the membrane. Without its proton it carries a negative charge, and it cannot face the lipid. Subunit a is where the two meet. It lies against the ring with long helices running almost flat in the membrane, and it holds two water filled half channels. Neither one crosses the membrane. One opens to the intermembrane space and reaches the middle of the membrane. The other opens to the matrix, offset to one side. A proton comes in through the first half channel and lands on a glutamate. Now neutral, that subunit can rotate away into the lipid. The ring is jostled constantly by heat. A step that carries a loaded site into the lipid is allowed. A step that would drag an empty, charged site into the lipid is not. So the ring ratchets round in one direction. After almost a full turn, the loaded subunit arrives at the second half channel, and its proton leaves into the matrix, helped on its way by a positively charged arginine in subunit a, which also stops protons slipping straight across. Eight protons in, eight protons out, one full turn of the rotor.",
+      "visual": "The real c-ring turning past subunit a, glutamates glowing pink and the arginine blue; then a top-down schematic of the eight-subunit ring beside subunit a with an entry half-channel and an exit half-channel, protons loading on, riding round, and dropping off as the ring steps forty-five degrees at a time; a counter reaching eight; then the full rotor turning inside the glass stator",
+      "cites": ["R10", "R7", "R12"]
+    },
+    {
+      "id": "binding_change",
+      "heading": "Three Sites, One Shaft",
+      "narration": "In the head, the rotation has to become chemistry. Each catalytic site sits at an interface between a beta subunit and an alpha subunit, mostly on the beta. Working from chemistry alone, Paul Boyer argued that the three sites do not work independently. At any moment, each is in a different state. Open, holding nothing. Loose, holding ADP and phosphate. And tight, holding them so closely that ATP forms almost by itself. Every change of state is forced on a site by the turning shaft. Boyer's most surprising claim was about where the energy goes. Making ATP in the tight site costs almost nothing. The energy is spent prying the site open to let go of a finished ATP that is bound extremely tightly. He called it the binding change mechanism. In 1994, John Walker's group published the structure of the head from cow heart mitochondria, and it looked like a snapshot of exactly that. The three beta subunits had three different shapes. One held a molecule mimicking ATP, one held ADP, and one was empty and swung open. They named them beta TP, beta DP and beta E, for what each one held. And through the middle ran the gamma shaft, bent and lopsided, pressing on each beta differently. Turn gamma by a hundred and twenty degrees, and every beta moves on one step. One full turn, three ATP.",
+      "visual": "The real F1 head seen from the membrane, alpha red and beta gold round an off-centre gamma, each beta labelled with Walker's names; then a schematic of three catalytic sites as open, loose and tight around an asymmetric cam that turns one hundred and twenty degrees, ADP and phosphate binding, ATP forming, ATP released; a chip saying the energy is spent on release",
+      "cites": ["R3", "R6", "R4"]
+    },
+    {
+      "id": "watching_it_spin",
+      "heading": "Watching It Spin",
+      "narration": "A mechanism this strange needed direct evidence, and that brings us back to the filament. If the shaft really turns, the turning should be visible. So Noji, Yasuda, Yoshida and Kinosita built the smallest possible version: just the head, three alpha, three beta, and the gamma shaft, fixed by the head to glass, with an actin filament attached to the end of gamma. In the full machine, the c-ring turns the shaft to make ATP. Here there was no c-ring and no proton gradient, so the enzyme ran in reverse. It split ATP and used the energy to turn the shaft. The filament rotated, always the same way. With very little ATP the rotation slows, and it breaks into steps of a hundred and twenty degrees, one step for each ATP, the three fold symmetry of the head made visible. In 2001, using a tiny gold bead in place of the filament and a much faster camera, the same group split each step again, into ninety degrees and thirty. ATP binding drives the ninety. So the machine is reversible. Spend ATP, and it turns one way. Push protons through it, and it turns the other way and makes ATP. Boyer and Walker shared the Nobel Prize in Chemistry in 1997.",
+      "visual": "The single-molecule experiment drawn side-on: glass, the head fixed by its base, a long filament on gamma turning; a live angle-versus-time trace building a staircase of one hundred and twenty degree steps; zoom into one step to show ninety plus thirty; two arrows contrasting ATP spent and ATP made",
+      "cites": ["R5", "R8", "R6"]
+    },
+    {
+      "id": "exchange_rate",
+      "heading": "The Exchange Rate",
+      "narration": "Now the arithmetic, which turns out to differ between species. One turn of the rotor makes three ATP, because the head has three catalytic sites. But the number of protons per turn equals the number of c subunits in the ring. In yeast, Stock, Leslie and Walker counted ten. In bacteria and chloroplasts, rings of up to fifteen are known. In 2010, Walker's group showed that the ring in cow mitochondria, and so very likely in ours, has just eight, the smallest found. So eight protons buy three ATP, about two point seven protons each. Add one more proton, spent bringing phosphate into the matrix and swapping the finished ATP out of it, and an animal cell pays about three point seven protons for every ATP it makes. A smaller ring is a different gear. It makes each ATP cheaper in protons. So, the whole machine, once more. The rotor: the c-ring and the central stalk, gamma, delta and epsilon. The stator: the alpha three beta three head, the peripheral stalk with OSCP on top, and subunit a. Protons turn the ring. The ring turns the shaft. And the shaft squeezes ATP out of three sites, one after another.",
+      "visual": "Rings of eight, ten and fifteen c subunits side by side with their species; the sum eight protons over three ATP equals two point seven, plus one for transport equals three point seven; then the whole structure turning while the rotor parts and then the stator parts are labelled one by one as a closing recap",
+      "cites": ["R9", "R7"]
+    }
+  ]
+}

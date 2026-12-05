@@ -9,6 +9,7 @@ and can be proven from mobject bounding boxes:
   * not_contained  — text escapes a shape it was supposed to sit inside
                      (declare with `self.require_inside(label, funnel)`)
   * tiny_text      — rendered too small to read at social sizes
+  * static_shot    — nothing on screen changed for a long stretch
 
 Violations are written to `<scene>.audit.json` next to the video and fed back to
 the codegen model as concrete, addressable defects.
@@ -32,6 +33,8 @@ except Exception:  # pragma: no cover
 FRAME_TOLERANCE = 0.05   # scene units of slack at the camera edge
 MIN_OVERLAP_AREA = 0.04  # ignore hairline touches
 MIN_TEXT_HEIGHT = 0.12   # scene units; ~16px at 1080p (1 unit = 135px)
+MAX_STATIC_SECONDS = 7.0   # a frozen frame for longer than this is a pacing defect
+MIN_CLIP_FPS = 8.0         # a clip advancing slower than this reads as a stutter
 
 # Only "error" violations block the repair loop. Advisories are reported but do
 # not trigger a rewrite: legible-but-small text is a judgement call, and making
@@ -41,6 +44,11 @@ SEVERITY = {
     "text_overlap": "error",
     "not_contained": "error",
     "tiny_text": "warn",
+    "static_shot": "warn",
+    # A clip that jumps back to its first frame is never what anyone wanted, so
+    # it blocks. A slow clip might be a deliberate crawl, so it only advises.
+    "clip_restart": "error",
+    "clip_judder": "warn",
 }
 
 
@@ -124,6 +132,9 @@ class LayoutAuditMixin:
         self.violations: list[Violation] = []
         self._containment: list[tuple[Mobject, Mobject, str]] = []
         self._seen: set[tuple[str, str]] = set()  # dedupe: a defect persists across frames
+        self._fingerprint: tuple | None = None
+        self._static_since: float = 0.0
+        self._clip_seen: dict[int, tuple[int, float]] = {}
 
     # -- public helpers ----------------------------------------------------
     def require_inside(self, inner: Mobject, outer: Mobject, note: str = ""):
@@ -137,6 +148,15 @@ class LayoutAuditMixin:
     # -- hooks -------------------------------------------------------------
     def play(self, *args, **kwargs):
         super().play(*args, **kwargs)
+        # Credit the animation even if it ended where it began. Manim spells
+        # `wait` as `play(Wait(...))`, so a bare wait must not count: that is
+        # the dead air this measures.
+        try:
+            from manim import Wait
+            if any(not isinstance(a, Wait) for a in args):
+                self._animated = True
+        except Exception:
+            self._animated = True
         self._audit()
 
     def wait(self, *args, **kwargs):
@@ -155,19 +175,133 @@ class LayoutAuditMixin:
     def _text_mobjects(self) -> list[Mobject]:
         found = []
         for top in self.mobjects:
+            if getattr(top, "audit_skip", False):
+                continue
             for m in top.get_family():
                 if isinstance(m, TEXT_TYPES) and _is_visible(m):
                     found.append(m)
         return found
 
+    def _fingerprint_scene(self) -> tuple:
+        """What the viewer can distinguish: every visible box, plus a clip's frame.
+
+        A playing molecule clip keeps one bounding box while its pixels change,
+        so its current frame has to be part of the fingerprint or every clip
+        would look frozen.
+        """
+        items = []
+        for top in self.mobjects:
+            if getattr(top, "audit_skip", False) or not _is_visible(top):
+                continue
+            box = _bbox(top)
+            if box is None:
+                continue
+            items.append((_label(top), tuple(round(v, 2) for v in box),
+                          getattr(top, "current_frame", None)))
+        return tuple(sorted(items))
+
+    def _check_pacing(self, now: float):
+        """Flag a shot that has not changed in a long time.
+
+        Advisory, never blocking: a long hold under narration is a judgement
+        call, but it is the one thing that makes an explainer feel dead, and it
+        is as measurable as a bounding box.
+        """
+        fp = self._fingerprint_scene()
+        # Comparing end states alone misses every animation that returns a
+        # mobject to where it started — Indicate, Flash, Circumscribe, a wobble.
+        # The viewer saw those, so they are not dead air; without this the
+        # check reports a shot as frozen while things are visibly happening.
+        played, self._animated = getattr(self, "_animated", False), False
+        if played or fp != self._fingerprint:
+            self._fingerprint = fp
+            self._static_since = now
+            return
+        held = now - self._static_since
+        if held >= MAX_STATIC_SECONDS and fp:
+            self._record("static_shot",
+                         f"nothing changed for {held:.0f}s ending at {now:.1f}s "
+                         f"({len(fp)} mobject(s) on screen); split the beat or animate it")
+            self._static_since = now  # report once per stretch, then start a new one
+
+    def _check_clips(self, now: float):
+        """Catch clips that restart or crawl.
+
+        Geometry cannot see this: a molecule clip occupies the same box whether
+        it is turning smoothly, stuttering at three frames a second, or snapping
+        back to its first frame every time something fades in next to it. The
+        frame index is the only evidence, so check it directly.
+        """
+        seen = getattr(self, "_clip_seen", None)
+        if seen is None:
+            seen = self._clip_seen = {}
+        for top in self.mobjects:
+            frames = getattr(top, "n_frames", None)
+            if not frames or frames < 2 or not _is_visible(top):
+                continue
+            # An animation that has just finished may have restored a copy of
+            # the clip, leaving a stale image that the next updater tick will
+            # correct before anything is drawn. Settle it first, so the check
+            # sees what the viewer will see rather than that intermediate.
+            try:
+                top.update(0)
+            except Exception:
+                pass
+            current = getattr(top, "current_frame", None)
+            if current is None:
+                continue
+            key = id(top)
+            before = seen.get(key)
+            slow_runs = getattr(self, "_clip_slow", None)
+            if slow_runs is None:
+                slow_runs = self._clip_slow = {}
+            seen[key] = (current, now)
+            if before is None:
+                continue
+            was, then = before
+            elapsed = now - then
+            if elapsed <= 1e-6:
+                continue
+            moved = current - was
+            if moved < 0:
+                # Going backwards is what a loop does when it comes round, and
+                # a turntable run slower than its own frame rate can wrap from
+                # anywhere given enough time. So ask what the wrap would have
+                # cost: if carrying on forwards to here would have needed a
+                # higher frame rate than the clip actually has, it did not wrap
+                # — something put it back.
+                natural = float(getattr(top, "fps", 24) or 24)
+                forward = (frames - was) + current
+                if forward / elapsed > natural * 1.5:
+                    self._record("clip_restart",
+                                 f"{_label(top)} jumped back from frame {was} to {current} "
+                                 f"at {now:.1f}s; something restored a copy of it, so the "
+                                 f"motion starts over")
+            elif moved > 0:  # noqa: PLR5501
+                fps = moved / elapsed
+                slow = fps < MIN_CLIP_FPS and elapsed >= 2.0
+                # A clip that turns and is then deliberately stopped averages
+                # out to a crawl over the window that spans both, so require
+                # the stutter to persist before believing it.
+                runs = slow_runs.get(key, 0) + 1 if slow else 0
+                slow_runs[key] = runs
+                if runs >= 2:
+                    self._record("clip_judder",
+                                 f"{_label(top)} advanced {moved} frame(s) in {elapsed:.1f}s "
+                                 f"({fps:.1f} fps) ending at {now:.1f}s; play it at its own "
+                                 f"rate and loop it, do not stretch one pass over the beat")
+
     def _audit(self):
         if not self.audit_enabled:
             return
+        now_t = float(getattr(self.renderer, "time", 0.0))
+        self._check_pacing(now_t)
+        self._check_clips(now_t)
         half_w = config.frame_width / 2 + FRAME_TOLERANCE
         half_h = config.frame_height / 2 + FRAME_TOLERANCE
 
         for top in self.mobjects:
-            if not _is_visible(top):
+            if getattr(top, "audit_skip", False) or not _is_visible(top):
                 continue
             box = _bbox(top)
             if box is None:

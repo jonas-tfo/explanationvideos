@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -140,3 +141,36 @@ def media_info(video: Path) -> dict:
         info["audio_duration"] = float(a.duration * a.time_base) if a.duration else None
     container.close()
     return info
+
+
+def render_thumbnails(scene_file: Path, out_dir: Path, count: int, media_dir: Path,
+                      width: int = 1280, height: int = 720, timeout: float = 900) -> list[Path]:
+    """Render each Thumb** class to a single PNG and collect them in `out_dir`.
+
+    `-s` saves the last frame only, so a still costs a fraction of a video render.
+    """
+    scene_file = Path(scene_file).resolve()
+    media_dir = Path(media_dir).resolve()
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(Path(__file__).resolve().parents[1]) + os.pathsep + env.get("PYTHONPATH", "")
+
+    written: list[Path] = []
+    for i in range(1, count + 1):
+        name = f"Thumb{i:02d}"
+        cmd = [sys.executable, "-m", "manim", "-s", "-qh",
+               "-r", f"{width},{height}", "--media_dir", str(media_dir),
+               str(scene_file), name]
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout,
+                              cwd=scene_file.parent, env=env)
+        if proc.returncode != 0:
+            continue
+        images = sorted(media_dir.rglob(f"{name}*.png"), key=lambda p: p.stat().st_mtime,
+                        reverse=True)
+        if images:
+            target = out_dir / f"thumb-{i:02d}.png"
+            shutil.copy2(images[0], target)
+            written.append(target)
+    return written

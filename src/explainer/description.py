@@ -72,6 +72,9 @@ def build(script: Script, references: list[Reference], channel: Channel,
     if chapters:
         parts.append("Chapters\n" + "\n".join(f"{timestamp(c.start)} {c.label}" for c in chapters))
 
+    if script.glossary:
+        parts.append(glossary_block(script))
+
     if references:
         cited = set(script.cited_ids)
         lines = []
@@ -94,6 +97,11 @@ def build(script: Script, references: list[Reference], channel: Channel,
     return "\n\n".join(parts).strip() + "\n"
 
 
+def glossary_block(script: Script) -> str:
+    """The terms the episode teaches, as a study list."""
+    return "Key terms\n" + "\n".join(f"{t.term}: {t.meaning}" for t in script.glossary)
+
+
 def chapters_from_cues(cues_path: Path, labels: list[str]) -> list[Chapter]:
     """Fallback when the scene forgot `self.chapter(...)`: use narration starts.
 
@@ -106,3 +114,47 @@ def chapters_from_cues(cues_path: Path, labels: list[str]) -> list[Chapter]:
     for label, cue in zip(labels, cues):
         out.append(Chapter(start=float(cue["start"]), label=label))
     return out
+
+
+def write_parts(out_dir: Path, script: Script, references: list[Reference],
+                channel: Channel, chapters: list[Chapter], duration: float) -> dict:
+    """Write the description folder: the full text plus each part on its own.
+
+    The full file is what gets pasted into YouTube. The parts exist because the
+    pieces get reused separately — the summary in a post, the chapters in a
+    pinned comment, the references in a blog version.
+    """
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    chapters = normalise(chapters, duration)
+
+    summary = (script.thesis or script.hook).strip()
+    written = {}
+
+    full = build(script, references, channel, chapters, duration)
+    (out_dir / "description.txt").write_text(full)
+    written["description"] = out_dir / "description.txt"
+
+    (out_dir / "summary.txt").write_text(summary + "\n")
+    written["summary"] = out_dir / "summary.txt"
+
+    if chapters:
+        body = "\n".join(f"{timestamp(c.start)} {c.label}" for c in chapters)
+        (out_dir / "chapters.txt").write_text(body + "\n")
+        written["chapters"] = out_dir / "chapters.txt"
+
+    if references:
+        cited = set(script.cited_ids)
+        lines = []
+        for ref in references:
+            lines.append(("• " if ref.id in cited else "◦ ") + ref.full())
+        (out_dir / "references.txt").write_text("\n".join(lines) + "\n")
+        written["references"] = out_dir / "references.txt"
+
+    if script.glossary:
+        (out_dir / "glossary.txt").write_text(glossary_block(script) + "\n")
+        written["glossary"] = out_dir / "glossary.txt"
+
+    (out_dir / "title.txt").write_text(script.title.strip() + "\n")
+    written["title"] = out_dir / "title.txt"
+    return written

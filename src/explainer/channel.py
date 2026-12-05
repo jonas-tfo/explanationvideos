@@ -40,6 +40,13 @@ class Channel:
     # Shown under the title card at the start.
     intro_card_sub: str = ""
     sources_note: str = "Sources and further reading"
+    # Background music: "generated" (an original ambient bed made to fit each
+    # cut), a path to your own licensed track, or "" for none. `music_level` is
+    # dBFS RMS while the narrator speaks (narration sits near -21), and the bed
+    # rises by `music_duck` dB in the pauses.
+    music: str = "generated"
+    music_level: float = -40.0
+    music_duck: float = 6.0
 
     @classmethod
     def load(cls, path: Path | None = None) -> "Channel":

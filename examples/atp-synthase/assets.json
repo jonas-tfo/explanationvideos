@@ -1,0 +1,670 @@
+{
+  "assets": [
+    {
+      "name": "mito_cell",
+      "shape": "mitochondrion",
+      "caption": "The organelle itself: outer membrane, inner membrane folded into interdigitating cristae, and the matrix they enclose",
+      "frames": 1,
+      "fps": 24,
+      "samples": 48,
+      "view": {
+        "rotation": [
+          17,
+          0,
+          7
+        ],
+        "margin": 1.05
+      },
+      "layers": [
+        {
+          "name": "outer",
+          "color": "#e8a87c",
+          "alpha": 0.13
+        },
+        {
+          "name": "inner",
+          "color": "#f0b27a",
+          "alpha": 0.18
+        },
+        {
+          "name": "cristae",
+          "color": "#e8a87c"
+        },
+        {
+          "name": "matrix",
+          "color": "#8a5a3c",
+          "alpha": 0.22
+        }
+      ]
+    },
+    {
+      "name": "synthase_hero",
+      "pdb": "6ZPO",
+      "caption": "The whole bovine ATP synthase, every subunit a solid surface coloured by part; full turntable, loops seamlessly",
+      "frames": 144,
+      "fps": 24,
+      "samples": 40,
+      "view": {
+        "align": [
+          "c_ring",
+          "beta"
+        ],
+        "margin": 1.04
+      },
+      "motion": {
+        "spin": [
+          0,
+          357.5
+        ]
+      },
+      "layers": [
+        {
+          "name": "alpha",
+          "chains": [
+            "A",
+            "B",
+            "C"
+          ],
+          "style": "surface",
+          "color": "#ff7a7a"
+        },
+        {
+          "name": "beta",
+          "chains": [
+            "D",
+            "E",
+            "F"
+          ],
+          "style": "surface",
+          "color": "#ffd166"
+        },
+        {
+          "name": "gamma",
+          "chains": [
+            "G"
+          ],
+          "style": "surface",
+          "color": "#4fd1c5"
+        },
+        {
+          "name": "foot",
+          "chains": [
+            "H",
+            "I"
+          ],
+          "style": "surface",
+          "color": "#9ae6b4"
+        },
+        {
+          "name": "c_ring",
+          "chains": [
+            "K",
+            "L",
+            "M",
+            "N",
+            "O",
+            "P",
+            "Q",
+            "R"
+          ],
+          "style": "surface",
+          "color": "#7bd389"
+        },
+        {
+          "name": "oscp",
+          "chains": [
+            "S"
+          ],
+          "style": "surface",
+          "color": "#c084fc"
+        },
+        {
+          "name": "stalk",
+          "chains": [
+            "b",
+            "d",
+            "h"
+          ],
+          "style": "surface",
+          "color": "#a78bfa"
+        },
+        {
+          "name": "sub_a",
+          "chains": [
+            "a"
+          ],
+          "style": "surface",
+          "color": "#7aa2f7"
+        },
+        {
+          "name": "minor",
+          "chains": [
+            "8",
+            "e",
+            "f",
+            "g",
+            "j",
+            "k"
+          ],
+          "style": "surface",
+          "color": "#8a93a6"
+        }
+      ]
+    },
+    {
+      "name": "synthase_assembly",
+      "pdb": "6ZPO",
+      "caption": "The machine assembles part by part in the order the narration names them: c-ring, subunit a, central stalk, the F1 head, then the peripheral stalk",
+      "frames": 168,
+      "fps": 24,
+      "samples": 32,
+      "view": {
+        "align": [
+          "c_ring",
+          "beta"
+        ],
+        "margin": 1.08
+      },
+      "motion": {
+        "spin": [
+          -30,
+          25
+        ]
+      },
+      "layers": [
+        {
+          "name": "c_ring",
+          "chains": [
+            "K",
+            "L",
+            "M",
+            "N",
+            "O",
+            "P",
+            "Q",
+            "R"
+          ],
+          "style": "surface",
+          "color": "#7bd389",
+          "offset": [
+            0,
+            13,
+            -180
+          ],
+          "arrive": [
+            0.0,
+            0.14
+          ],
+          "appear": [
+            0.0,
+            0.06
+          ]
+        },
+        {
+          "name": "sub_a",
+          "chains": [
+            "a"
+          ],
+          "style": "surface",
+          "color": "#7aa2f7",
+          "offset": [
+            -158,
+            -27,
+            -2
+          ],
+          "arrive": [
+            0.12,
+            0.26
+          ],
+          "appear": [
+            0.12,
+            0.17
+          ]
+        },
+        {
+          "name": "minor",
+          "chains": [
+            "8",
+            "e",
+            "f",
+            "g",
+            "j",
+            "k"
+          ],
+          "style": "surface",
+          "color": "#8a93a6",
+          "offset": [
+            -144,
+            -106,
+            -7
+          ],
+          "arrive": [
+            0.14,
+            0.28
+          ],
+          "appear": [
+            0.14,
+            0.2
+          ]
+        },
+        {
+          "name": "gamma",
+          "chains": [
+            "G"
+          ],
+          "style": "surface",
+          "color": "#4fd1c5",
+          "offset": [
+            -1,
+            19,
+            -259
+          ],
+          "arrive": [
+            0.28,
+            0.44
+          ],
+          "appear": [
+            0.28,
+            0.33
+          ]
+        },
+        {
+          "name": "foot",
+          "chains": [
+            "H",
+            "I"
+          ],
+          "style": "surface",
+          "color": "#9ae6b4",
+          "offset": [
+            -1,
+            19,
+            -259
+          ],
+          "arrive": [
+            0.28,
+            0.44
+          ],
+          "appear": [
+            0.28,
+            0.33
+          ]
+        },
+        {
+          "name": "alpha",
+          "chains": [
+            "A",
+            "B",
+            "C"
+          ],
+          "style": "surface",
+          "color": "#ff7a7a",
+          "offset": [
+            1,
+            -16,
+            219
+          ],
+          "arrive": [
+            0.46,
+            0.62
+          ],
+          "appear": [
+            0.46,
+            0.52
+          ]
+        },
+        {
+          "name": "beta",
+          "chains": [
+            "D",
+            "E",
+            "F"
+          ],
+          "style": "surface",
+          "color": "#ffd166",
+          "offset": [
+            1,
+            -16,
+            219
+          ],
+          "arrive": [
+            0.46,
+            0.62
+          ],
+          "appear": [
+            0.46,
+            0.52
+          ]
+        },
+        {
+          "name": "oscp",
+          "chains": [
+            "S"
+          ],
+          "style": "surface",
+          "color": "#c084fc",
+          "offset": [
+            1,
+            -16,
+            300
+          ],
+          "arrive": [
+            0.64,
+            0.78
+          ],
+          "appear": [
+            0.64,
+            0.7
+          ]
+        },
+        {
+          "name": "stalk",
+          "chains": [
+            "b",
+            "d",
+            "h"
+          ],
+          "style": "surface",
+          "color": "#a78bfa",
+          "offset": [
+            -217,
+            -42,
+            58
+          ],
+          "arrive": [
+            0.66,
+            0.82
+          ],
+          "appear": [
+            0.66,
+            0.72
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rotor_turning",
+      "pdb": "6ZPO",
+      "caption": "The stator turns to glass and stays put while the rotor, c-ring plus central stalk, turns inside it; the eight proton-carrying glutamates glow; one full turn, loops seamlessly",
+      "frames": 144,
+      "fps": 24,
+      "samples": 48,
+      "view": {
+        "align": [
+          "c_ring",
+          "beta"
+        ],
+        "margin": 1.04
+      },
+      "motion": {
+        "axis": [
+          "c_ring",
+          "beta"
+        ]
+      },
+      "layers": [
+        {
+          "name": "alpha",
+          "chains": [
+            "A",
+            "B",
+            "C"
+          ],
+          "style": "surface",
+          "color": "#ff7a7a",
+          "alpha": 0.16
+        },
+        {
+          "name": "beta",
+          "chains": [
+            "D",
+            "E",
+            "F"
+          ],
+          "style": "surface",
+          "color": "#ffd166",
+          "alpha": 0.16
+        },
+        {
+          "name": "oscp",
+          "chains": [
+            "S"
+          ],
+          "style": "surface",
+          "color": "#c084fc",
+          "alpha": 0.2
+        },
+        {
+          "name": "stalk",
+          "chains": [
+            "b",
+            "d",
+            "h"
+          ],
+          "style": "surface",
+          "color": "#a78bfa",
+          "alpha": 0.2
+        },
+        {
+          "name": "sub_a",
+          "chains": [
+            "a"
+          ],
+          "style": "surface",
+          "color": "#7aa2f7",
+          "alpha": 0.3
+        },
+        {
+          "name": "gamma",
+          "chains": [
+            "G"
+          ],
+          "style": "cartoon",
+          "color": "#4fd1c5",
+          "turn": [
+            0,
+            357.5
+          ]
+        },
+        {
+          "name": "foot",
+          "chains": [
+            "H",
+            "I"
+          ],
+          "style": "cartoon",
+          "color": "#9ae6b4",
+          "turn": [
+            0,
+            357.5
+          ]
+        },
+        {
+          "name": "c_ring",
+          "chains": [
+            "K",
+            "L",
+            "M",
+            "N",
+            "O",
+            "P",
+            "Q",
+            "R"
+          ],
+          "style": "cartoon",
+          "color": "#7bd389",
+          "turn": [
+            0,
+            357.5
+          ]
+        },
+        {
+          "name": "glu",
+          "select": "chainID K L M N O P Q R and resid 58",
+          "style": "spheres",
+          "color": "#ff5c8a",
+          "glow": 0.6,
+          "turn": [
+            0,
+            357.5
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fo_closeup",
+      "pdb": "6ZPO",
+      "caption": "The membrane motor alone: the c-ring turning past subunit a, with each c subunit's glutamate and subunit a's arginine glowing; one full turn, loops seamlessly",
+      "frames": 120,
+      "fps": 24,
+      "samples": 40,
+      "view": {
+        "align": [
+          "c_ring",
+          "head"
+        ],
+        "focus": [
+          "c_ring",
+          "sub_a"
+        ],
+        "rotation": [
+          0,
+          0,
+          -35
+        ],
+        "margin": 1.1
+      },
+      "motion": {
+        "axis": [
+          "c_ring",
+          "head"
+        ]
+      },
+      "layers": [
+        {
+          "name": "head",
+          "chains": [
+            "D",
+            "E",
+            "F"
+          ],
+          "style": "cartoon",
+          "color": "#ffd166",
+          "alpha": 0.0
+        },
+        {
+          "name": "c_ring",
+          "chains": [
+            "K",
+            "L",
+            "M",
+            "N",
+            "O",
+            "P",
+            "Q",
+            "R"
+          ],
+          "style": "cartoon",
+          "color": "#7bd389",
+          "turn": [
+            0,
+            357
+          ]
+        },
+        {
+          "name": "glu",
+          "select": "chainID K L M N O P Q R and resid 58",
+          "style": "spheres",
+          "color": "#ff5c8a",
+          "glow": 0.6,
+          "turn": [
+            0,
+            357
+          ]
+        },
+        {
+          "name": "sub_a",
+          "chains": [
+            "a"
+          ],
+          "style": "cartoon",
+          "color": "#7aa2f7"
+        },
+        {
+          "name": "arg",
+          "select": "chainID a and resid 159",
+          "style": "spheres",
+          "color": "#6ec1ff",
+          "glow": 0.7
+        }
+      ]
+    },
+    {
+      "name": "f1_bottom",
+      "pdb": "1BMF",
+      "caption": "Walker's 1994 F1 head seen from the membrane: three alpha and three beta subunits alternating round the gamma subunit, which sits off-centre",
+      "frames": 1,
+      "samples": 64,
+      "width": 1100,
+      "height": 1100,
+      "view": {
+        "align": "y",
+        "focus": [
+          "alpha",
+          "beta_dp",
+          "beta_e",
+          "beta_tp"
+        ],
+        "rotation": [
+          180,
+          0,
+          0
+        ]
+      },
+      "layers": [
+        {
+          "name": "alpha",
+          "chains": [
+            "A",
+            "B",
+            "C"
+          ],
+          "style": "surface",
+          "color": "#ff7a7a"
+        },
+        {
+          "name": "beta_dp",
+          "chains": [
+            "D"
+          ],
+          "style": "surface",
+          "color": "#ffd166"
+        },
+        {
+          "name": "beta_e",
+          "chains": [
+            "E"
+          ],
+          "style": "surface",
+          "color": "#ffd166"
+        },
+        {
+          "name": "beta_tp",
+          "chains": [
+            "F"
+          ],
+          "style": "surface",
+          "color": "#ffd166"
+        },
+        {
+          "name": "gamma",
+          "chains": [
+            "G"
+          ],
+          "style": "surface",
+          "color": "#4fd1c5"
+        }
+      ]
+    }
+  ]
+}

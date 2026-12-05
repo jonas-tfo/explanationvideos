@@ -1,0 +1,77 @@
+{
+  "title": "How CRISPR Actually Finds One Site in a Genome",
+  "thesis": "Cas9 is not a search engine for DNA; it is a lock that only one key opens, and the search is a chain of cheap rejections ending in one expensive match.",
+  "hook": "In 1987, a team in Osaka sequenced a bacterial gene, ran past the end of it, and found something they could not explain. Twenty-nine letters of DNA, repeated five times, with unrelated stretches wedged between the copies. They wrote a single puzzled sentence about it and moved on. That accident became the most precise tool biology has for rewriting a genome. Not because anyone set out to build one, but because bacteria had already solved the hardest part.",
+  "intro_visual": "Title card over a slowly turning space-filling DNA duplex, then the 1987 repeat array drawing itself as diamonds and coloured blocks",
+  "kicker": "molecular biology",
+  "thumbnail_texts": [
+    "One Cut In Three Billion",
+    "Bacteria Invented This",
+    "How Cas9 Finds It"
+  ],
+  "next_topics": [
+    "base editing",
+    "AlphaFold"
+  ],
+  "sections": [
+    {
+      "id": "bacterial_memory",
+      "heading": "A Bacterial Memory",
+      "narration": "For eighteen years, nobody knew what the repeats were for. Then Francisco Mojica, working in Alicante, lined up the spacers, the unique stretches sitting between the repeats, against every sequence database he could reach. They matched viruses. Specifically, they matched bacteriophages, the viruses that infect bacteria. The repeat array was a filing cabinet of past infections, and Mojica proposed that it was an immune system written into the genome. In 2007, a group at a yoghurt company tested that idea directly. They took Streptococcus thermophilus, the bacterium that ferments yoghurt, and attacked it with phage. The bacteria that survived had new spacers in their arrays, copied from the virus that had just failed to kill them. Delete a spacer, and resistance to that one phage disappeared. Add a spacer, and resistance appeared. That is memory, specificity, and inheritance, which is most of what an immune system is, in an organism with no immune cells. The mechanism is the part that matters for everything that follows. The bacterium transcribes its spacers into short RNA molecules. Each one is a guide. The guide is handed to a protein, and the protein carries it around the cell like a wanted poster. When the same virus comes back, the guide finds the matching sequence in the viral DNA, and the protein cuts it.",
+      "visual": "A bacterium with a looped genome; a phage injects DNA; the CRISPR array gains a new coloured spacer; the array transcribes into a short guide RNA that docks into a protein",
+      "cites": [
+        "R1",
+        "R2",
+        "R3"
+      ]
+    },
+    {
+      "id": "finding_the_site",
+      "heading": "Finding One Site in a Genome",
+      "narration": "Here is the problem that makes this hard. A human genome is three point two billion letters long. A guide RNA specifies twenty of them. Finding a twenty letter match in three billion sounds like reading the entire genome, and if Cas9 worked that way, a single edit would take years. It does not work that way. Cas9 does not read sequence first. It collides with DNA at random, and at each collision it checks for a motif just three letters long, sitting next to where a target would be. That motif is called the PAM. In the Cas9 that most laboratories use, it is G, G, preceded by any letter at all. A collision that finds no PAM ends in milliseconds, and Cas9 moves on. A collision that does find one triggers something far more expensive. The protein pries the double helix apart right beside the PAM and offers its guide RNA to the exposed strand. If the first few letters next to the PAM pair with the guide, the pairing zips onward, letter by letter. If they do not pair, Cas9 lets go. So the genome is never really searched. It is filtered, by a chain of very cheap rejections, a much smaller number of expensive ones, and in the end a single match.",
+      "visual": "Long DNA duplex scrolling; Cas9 icon hops along it, bouncing off most positions, pausing at a highlighted pink PAM, then the helix opens and the guide RNA threads in",
+      "cites": [
+        "R8"
+      ]
+    },
+    {
+      "id": "the_r_loop",
+      "heading": "The Lock Turns",
+      "narration": "When the pairing runs all the way, something physical happens that is worth being precise about. The guide RNA is now held against one strand of the DNA in a hybrid, RNA on one side, DNA on the other. The strand it displaced has nowhere to go, so it hangs out in a loop. Structural biologists call the whole arrangement an R-loop, and it was seeing this structure that explained why Cas9 behaves the way it does. The R-loop is not just a consequence of binding. It is the trigger. Completing it forces the protein to change shape, swinging one of its cutting domains into position against the DNA. An almost correct guide, matching seventeen letters instead of twenty, can still bind. What it often cannot do is complete the loop well enough to throw that switch. The protein sits on the target and does nothing. So Cas9 checks its answer twice, once by base pairing and once by whether the resulting shape fits. That second check is doing a great deal of the work, and it is the reason this protein is useful rather than merely sticky.",
+      "visual": "Blender clip of the real Cas9 structure with the target DNA flying in and the protein turning to glass, revealing the guide RNA paired with the target strand and the displaced strand looping out",
+      "cites": [
+        "R7",
+        "R4"
+      ]
+    },
+    {
+      "id": "two_blades",
+      "heading": "Two Blades, One Cut",
+      "narration": "Cas9 cuts both strands of the double helix, but not with one blade. It has two cutting sites, in two different parts of the protein, and they are not related to each other. One is called HNH. It sits against the strand that is paired with the guide RNA and cuts that strand. The other is called RuvC. It is assembled from three separate pieces of the protein chain that fold together, and it cuts the displaced strand, the one hanging out in the loop. The two cuts land within a base pair of each other, about three letters in from the PAM, which leaves a clean, blunt break straight across the helix. This is the detail that made Cas9 programmable. Earlier gene editing tools existed, but their targeting came from the protein itself, so aiming at a new site meant engineering a new protein, which took months. In Cas9, the cutting machinery and the aiming are separate. The blades never change. To aim somewhere else, you change twenty letters of RNA, which can be ordered overnight.",
+      "visual": "The glass Cas9 with HNH highlighted in pink and RuvC in violet, each against its own DNA strand; then a schematic ladder where both strands are cut three bases from the PAM",
+      "cites": [
+        "R4"
+      ]
+    },
+    {
+      "id": "the_repair",
+      "heading": "What the Cell Does Next",
+      "narration": "Cas9 makes a cut. It does not edit anything. Everything we call gene editing is done afterwards, by the cell's own repair machinery, and the editor mostly chooses which repair pathway is likely to run. The fast pathway simply pushes the two broken ends back together. It is called non homologous end joining, it runs constantly, and it is slightly sloppy. Every so often it loses or gains a few letters at the join. Inside a gene, that shift usually scrambles every codon downstream, and the protein is never made. If the goal is to switch a gene off, that sloppiness is the mechanism. The second pathway is more careful. If the cell can find another piece of DNA that matches the sequence around the break, it will copy from it. Supply a template, and the cell will write your sequence into the genome. This is how a mutation gets corrected rather than merely broken. The catch is that this pathway is much rarer, and in cells that have stopped dividing, like most neurons and muscle, it is largely unavailable. In 2013, two groups showed the whole system working in human cells. Within a year, laboratories everywhere were using it.",
+      "visual": "Two branches from a cut DNA ladder: left, ends rejoin with missing bases and a downstream frame shifting; right, a donor template aligns and a corrected base is written in",
+      "cites": [
+        "R5"
+      ]
+    },
+    {
+      "id": "limits",
+      "heading": "Precision and Its Limits",
+      "narration": "None of this is as clean in a cell as it is in a diagram. The same year that human editing was demonstrated, careful work showed that Cas9 also cuts at sites that resemble the target but do not match it, sometimes with several mismatched letters, and sometimes at rates comparable to the intended site. Those are off target cuts, and in a therapy they are the thing to worry about, because a double strand break in the wrong gene is not easily undone. That finding shaped the decade that followed. One answer was to stop cutting both strands at all. In 2016, a base editor was built by disabling Cas9's blades and bolting on an enzyme that chemically converts one letter into another, using the protein only to find the site and open the helix. No break, no repair lottery, one letter changed. The clinical endpoint arrived faster than most people expected. In 2020, results were published for patients with sickle cell disease and beta thalassemia, whose own blood stem cells had been edited outside the body and returned to them. The edit does not repair the broken gene. It switches a fetal one back on, which is a reminder that the useful move is often not the obvious one. A treatment built on that approach has since been approved.",
+      "visual": "A mismatched guide binding an off target site, flagged in red; then a base editor schematic: nickase Cas9 plus a deaminase, one letter flipping in place; then a blood stem cell edited and returned",
+      "cites": [
+        "R6",
+        "R9",
+        "R10"
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 # NOT vary run to run — a channel needs a recognisable format, and a language
 # model rewrites its sign-off every single time if you let it.
 
-name = "Explainer"
+name = "Your Channel"
 tagline = "science, explained properly"
 
 # Spoken outro. {topics} is replaced with the suggestions the model proposed,
@@ -27,3 +27,11 @@ description_footer = """
 Corrections and topic suggestions are welcome in the comments.
 Animated with Manim.
 """
+
+# Background music under the narration. "generated" makes an original, quiet
+# ambient bed fitted to each cut (no licensing to worry about); a path uses your
+# own licensed track instead; "" turns it off. Level is dBFS RMS under speech
+# (narration sits near -21); the bed rises by music_duck dB in the pauses.
+music = "generated"
+music_level = -40.0
+music_duck = 6.0

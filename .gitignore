@@ -1,7 +1,21 @@
+# generated output and caches
 runs/
 media/
 .cache/
-.venv/
-__pycache__/
-*.pyc
+**/.cache/
+assets/
 say.wav
+
+# Python
+.venv/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+
+# personal: your channel, its episode history and its brand
+channel.toml
+ledger.json
+branding/
+
+# OS
+.DS_Store

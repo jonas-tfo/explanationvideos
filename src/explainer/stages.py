@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import os
 from pathlib import Path
 
 from . import llm
@@ -48,10 +50,13 @@ def propose_queries(cfg: Config, topic: str) -> list[str]:
 
 
 def write_script(cfg: Config, topic: str, sources: list[Source], channel: Channel,
-                 research: Research | None = None, notes: str = "") -> Script:
+                 research: Research | None = None, notes: str = "",
+                 covered: str = "") -> Script:
     parts = [f"Topic: {topic}"]
     if notes:
         parts.append(f"Extra direction from the user: {notes}")
+    if covered:
+        parts.append(covered)
     block = research.prompt_block() if research else ""
     if block:
         parts.append(block)
@@ -66,24 +71,28 @@ def write_script(cfg: Config, topic: str, sources: list[Source], channel: Channe
 # --------------------------------------------------------------------------- code
 
 
-def generate_code(cfg: Config, script: Script, research: Research | None = None) -> str:
+def generate_code(cfg: Config, script: Script, research: Research | None = None,
+                  asset_brief: str = "") -> str:
     prompt = (
         "Write the Manim scene for this episode. Use each chapter's narration "
         "verbatim as the argument to `self.voiceover(...)`, and call "
         "`self.chapter(...)` with the exact labels given.\n\n" + script.as_brief(research)
     )
+    if asset_brief:
+        prompt += "\n\n" + asset_brief
     raw = llm.complete(cfg, cfg.code_model, prompt, system=_prompt("codegen.md"))
     return llm.extract_python(raw)
 
 
 def repair_code(cfg: Config, script: Script, code: str, problem: str,
-                research: Research | None = None) -> str:
+                research: Research | None = None, asset_brief: str = "") -> str:
     prompt = (
         "This Manim scene has defects. Return the COMPLETE corrected file as one "
         "```python block — not a diff, not an explanation.\n\n"
         f"## Defects\n\n{problem}\n\n"
         f"## Script it must follow\n\n{script.as_brief(research)}\n\n"
-        f"## Current code\n\n```python\n{code}\n```"
+        + (f"## {asset_brief}\n\n" if asset_brief else "")
+        + f"## Current code\n\n```python\n{code}\n```"
     )
     raw = llm.complete(cfg, cfg.code_model, prompt, system=_prompt("codegen.md"))
     return llm.extract_python(raw)
@@ -116,3 +125,101 @@ def critique_frames(cfg: Config, frames: list[Path]) -> dict:
     issues = [str(i) for i in out.get("issues", [])][:8]
     verdict = "revise" if (out.get("verdict") == "revise" and issues) else "ship"
     return {"verdict": verdict, "issues": issues}
+
+
+# --------------------------------------------------------------------------- molecular assets
+
+
+def _structure_context(assets, cache=None) -> tuple[str, dict]:
+    """Fetch every proposed structure and describe its real chains.
+
+    This is the verification step: an id that does not exist on RCSB never
+    reaches Blender, and the model's next attempt is told what the structures
+    it guessed actually contain.
+    """
+    from . import molecules as mol
+
+    lines, known, errors = [], {}, {}
+    for pdb in dict.fromkeys(a.pdb.upper() for a in assets):
+        try:
+            s = mol.fetch(pdb, cache)
+        except mol.StructureError as exc:
+            errors[pdb] = str(exc)
+            continue
+        known[pdb] = s
+        chains = "; ".join(f"{c.id} ({c.kind}, {c.residues} res) {c.description[:48]}"
+                           for c in s.chains)
+        lines.append(f"  {s.pdb_id}: {s.title[:90]}\n    chains: {chains or 'none parsed'}")
+    report = ""
+    if lines:
+        report = "VERIFIED STRUCTURES (real chains, from RCSB):\n" + "\n".join(lines)
+    if errors:
+        report += "\n\nTHESE IDS FAILED VERIFICATION, replace them:\n" + "\n".join(
+            f"  {k}: {v}" for k, v in errors.items())
+    return report, known
+
+
+def propose_assets(cfg: Config, script: Script, research: Research | None = None,
+                   cache=None, max_assets: int = 6, log=lambda m: None) -> list:
+    """Ask the model for molecule specs, then verify and repair them.
+
+    Returns only assets whose structure exists and whose chains and selections
+    are real. An asset the model could not get right is dropped, not guessed at.
+    """
+    from . import molecules as mol
+
+    prompt = (
+        "Choose the molecular structures to render for this episode, and how "
+        "each should look and move.\n\n" + script.as_brief(research)
+    )
+    try:
+        data = llm.complete_json(cfg, cfg.script_model, prompt, system=_prompt("assets.md"))
+    except Exception as exc:
+        log(f"asset proposal failed ({exc}); continuing without molecules")
+        return []
+    assets = [mol.Asset.from_dict(a) for a in (data.get("assets") or [])][:max_assets]
+    if not assets:
+        return []
+
+    report, known = _structure_context(assets, cache)
+    problems = {}
+    for a in assets:
+        bad = a.validate(known.get(a.pdb.upper()))
+        if a.pdb.upper() not in known:
+            bad.append(f"PDB {a.pdb} could not be verified on RCSB")
+        if bad:
+            problems[a.name] = bad
+    if problems:
+        log(f"{len(problems)} asset(s) need repair: "
+            + "; ".join(f"{k}: {v[0]}" for k, v in problems.items()))
+        detail = "\n".join(f"  {k}: {'; '.join(v)}" for k, v in problems.items())
+        repair = (
+            "Your asset list has errors. Return the COMPLETE corrected JSON, same shape.\n\n"
+            f"## Errors\n{detail}\n\n## {report}\n\n"
+            f"## Your previous answer\n```json\n{json.dumps({'assets': [a.to_dict() for a in assets]}, indent=1)}\n```"
+        )
+        try:
+            data = llm.complete_json(cfg, cfg.script_model, repair, system=_prompt("assets.md"))
+            assets = [mol.Asset.from_dict(a) for a in (data.get("assets") or [])][:max_assets]
+            report, known = _structure_context(assets, cache)
+        except Exception as exc:
+            log(f"asset repair failed ({exc}); keeping what validates")
+
+    good = []
+    for a in assets:
+        s = known.get(a.pdb.upper())
+        bad = a.validate(s) if s else [f"PDB {a.pdb} unverified"]
+        if bad:
+            log(f"dropping asset {a.name}: {bad[0]}")
+            continue
+        good.append(a)
+    budget = int(os.environ.get("EXPLAINER_FRAME_BUDGET", "900"))
+    total = 0
+    kept = []
+    for a in good:
+        if total + a.frames > budget:
+            log(f"frame budget reached; {a.name} rendered as a still")
+            a.frames = 1
+        total += a.frames
+        kept.append(a)
+    return kept

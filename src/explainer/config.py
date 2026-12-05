@@ -15,9 +15,13 @@ def _host() -> str:
 @dataclass
 class Config:
     # --- models -----------------------------------------------------------
-    # Prose is easy; a local model handles it. Manim code must actually run,
-    # so codegen defaults to the strongest backend available.
-    script_model: str = field(default_factory=lambda: os.environ.get("EXPLAINER_SCRIPT_MODEL", "ollama:gemma4:12b"))
+    # Script quality is the bottleneck for a channel: the render loop is
+    # mechanical, but a flat hook cannot be repaired automatically. Writing and
+    # codegen default to Claude through the headless `claude` CLI (use
+    # `claude:<model>`, e.g. claude:opus, to pick a model); set
+    # EXPLAINER_SCRIPT_MODEL=ollama:gemma4:12b to run the writing locally, or
+    # mistral:mistral-large-latest to use the Mistral API.
+    script_model: str = field(default_factory=lambda: os.environ.get("EXPLAINER_SCRIPT_MODEL", "claude"))
     code_model: str = field(default_factory=lambda: os.environ.get("EXPLAINER_CODE_MODEL", "claude"))
     vision_model: str = field(default_factory=lambda: os.environ.get("EXPLAINER_VISION_MODEL", "ollama:gemma4:12b"))
     speech_model: str = field(default_factory=lambda: os.environ.get("EXPLAINER_SPEECH_MODEL", "phonon"))
@@ -28,6 +32,10 @@ class Config:
     # --- paths ------------------------------------------------------------
     workdir: Path = field(default_factory=lambda: Path(os.environ.get("EXPLAINER_WORKDIR", "runs")))
     cache_dir: Path = field(default_factory=lambda: Path(os.environ.get("EXPLAINER_CACHE", ".cache/voiceover")))
+    # Structures and Blender frames are large, slow and independent of the
+    # voice, so they live beside the voiceover cache rather than inside it.
+    asset_cache_dir: Path = field(default_factory=lambda: Path(
+        os.environ.get("EXPLAINER_STRUCTURE_CACHE", ".cache")))
 
     # --- loop -------------------------------------------------------------
     max_fix_attempts: int = 4       # render/audit repair rounds
